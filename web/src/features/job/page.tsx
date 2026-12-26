@@ -63,7 +63,7 @@ export function JobView({ detail, role = UserRole.ADMIN, error = "", onRetry, re
   const canRun = role !== UserRole.VIEWER;
   const isAdmin = role === UserRole.ADMIN;
   const finished = isFinished(state);
-  const canCancel = !finished || state === "needs_you";
+  const canCancel = !finished || state === "needs_you" || state === "closing";
   const prompt = history.find(entry => entry.kind === HistoryKind.REQUEST)?.body || "";
   const result = [...runs].reverse().map(run => run.report?.summary ?? "").find(Boolean) ?? "";
   const failure = state === "failed" ? failureReason(history) : "";

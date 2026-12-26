@@ -38,7 +38,8 @@ const (
 	JobState_JOB_STATE_WAITING JobState = 3
 	// JOB_STATE_PR_READY means the job opened a pull request that is not merged
 	// yet. PullRequest.waits_for_checks says whether Tsune merges it once its
-	// checks pass or a person has to.
+	// checks pass or a person has to. Tsune closes the pull request of an eval
+	// job.
 	JobState_JOB_STATE_PR_READY JobState = 4
 	// JOB_STATE_DONE means the job ended well.
 	JobState_JOB_STATE_DONE JobState = 5
@@ -108,13 +109,15 @@ const (
 	// JOB_GROUP_UNSPECIFIED is the zero value. The control plane never sends it.
 	JobGroup_JOB_GROUP_UNSPECIFIED JobGroup = 0
 	// JOB_GROUP_NEEDS_PERSON means the job waits for a person, at an approval
-	// gate or with a pull request that a person has to merge.
+	// gate or with a pull request that a person has to merge. The pull request of
+	// an eval job is not one of these.
 	JobGroup_JOB_GROUP_NEEDS_PERSON JobGroup = 1
 	// JOB_GROUP_FAILED means the job ended in failure. A person can still have to
 	// decide about it, as held_push and over_budget say.
 	JobGroup_JOB_GROUP_FAILED JobGroup = 2
 	// JOB_GROUP_WORKING means Tsune goes on with the job by itself. The job is
-	// queued, runs, or has a pull request that waits for its checks.
+	// queued, runs, or has a pull request that waits for its checks. Or it is an
+	// eval job with a pull request, which Tsune closes.
 	JobGroup_JOB_GROUP_WORKING JobGroup = 3
 	// JOB_GROUP_ENDED means the job ended well or was cancelled.
 	JobGroup_JOB_GROUP_ENDED JobGroup = 4

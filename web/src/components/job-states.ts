@@ -11,6 +11,7 @@ export function jobAndon(state: JobStateName, job?: Pick<Job, "pullRequest">): {
     case "waiting": return { state: "attention", label: "Needs approval" };
     case "running": return { state: "running", label: "Running" };
     case "waiting_for_ci": return { state: "running", label: "Waiting for CI" };
+    case "closing": return { state: "running", label: "Closing" };
     case "queued": return { state: "queued", label: "Queued" };
     case "done": return job?.pullRequest?.state === PullRequestState.MERGED
       ? { state: "done", label: "Merged", icon: GitMerge }

@@ -132,7 +132,7 @@ GROUP BY state;
 -- name: ListShippingInState :many
 -- The repos are a JSON array, which counts unless every_repo is 1. An empty
 -- origin matches all.
-SELECT shipping FROM jobs
+SELECT source, shipping FROM jobs
 WHERE state = sqlc.arg(state) AND (CAST(sqlc.arg(every_repo) AS BIGINT) = 1 OR repo IN (SELECT jsonb_array_elements_text(CAST(CAST(sqlc.arg(repos) AS TEXT) AS JSONB)))) AND (CAST(sqlc.arg(origin) AS TEXT) = '' OR origin = sqlc.arg(origin));
 
 -- name: ListJobFactsByID :many

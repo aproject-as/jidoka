@@ -454,7 +454,7 @@ func (v jobViews) jobMessage(record record.Job, state tsunev1.JobState, runsOn [
 		ParentId:   record.ParentJobID,
 		ForkedFrom: record.ForkOf,
 		ServerId:   v.serverID,
-		Group:      jobGroups.value(jobs.GroupOf(record.State, waitsForChecks), tsunev1.JobGroup_JOB_GROUP_UNSPECIFIED),
+		Group:      jobGroups.value(record.Group(waitsForChecks), tsunev1.JobGroup_JOB_GROUP_UNSPECIFIED),
 	}
 	job.WaitingSince = timestampPointer(record.WaitsSince(waitsForChecks))
 	if gate := record.Gate; gate != nil {

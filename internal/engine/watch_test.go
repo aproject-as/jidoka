@@ -28,4 +28,9 @@ func TestTheHoldIsWhatTsuneSaidLast(t *testing.T) {
 	if got := engine.HoldOf(waiting, looked); got != "" {
 		t.Fatalf("hold = %q for a pull request that waits for its checks", got)
 	}
+	replay := held
+	replay.Eval = true
+	if got := engine.HoldOf(replay, looked); got != "" {
+		t.Fatalf("hold = %q for the pull request of an eval job, which Tsune closes", got)
+	}
 }

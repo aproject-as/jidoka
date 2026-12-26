@@ -15,7 +15,7 @@ func WaitsForChecks(job record.Job) bool {
 
 // HoldOf is why Tsune left the pull request of a job to a person.
 func HoldOf(job record.Job, entries []record.Entry) string {
-	if job.State != jobs.PRReady || WaitsForChecks(job) {
+	if job.State != jobs.PRReady || job.Group(WaitsForChecks(job)) != jobs.GroupNeedsPerson {
 		return ""
 	}
 	for i := len(entries) - 1; i >= 0; i-- {

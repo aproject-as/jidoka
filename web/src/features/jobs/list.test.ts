@@ -29,6 +29,14 @@ test("jobs fall in their groups in reading order, what waits on a person first, 
   expect(groupJobs(jobs.filter(item => item.state === JobState.FAILED)).map(group => group.id), "a group with no job is left out").toStrictEqual(["failed"]);
 });
 
+const replay = job({ id: "j_replay", state: JobState.PR_READY, source: "eval", group: JobGroup.WORKING, pullRequest: { number: 9 }, createdAt: at(45), updatedAt: at(3) });
+
+test("an eval job whose pull request Tsune closes is on the line, between the jobs that wait for CI and the queued ones", () => {
+  expect(ids(groupJobs([...jobs, replay]).find(group => group.id === "on_the_line")?.jobs ?? [])).toStrictEqual(["j_running_old", "j_running_new", "j_ci", "j_replay", "j_queued"]);
+  expect(facetOptions([...jobs, replay], "state").map(option => option.label)).toStrictEqual(["Needs approval", "Needs you", "Failed", "Running", "Waiting for CI", "Closing", "Queued", "Done", "Cancelled"]);
+  expect(ids([...jobs, replay].filter(item => matchesFilters(item, { state: "closing" })))).toStrictEqual(["j_replay"]);
+});
+
 test("each view keeps its jobs", () => {
   const kept = Object.fromEntries(views.map(view => [view.id, ids(jobs.filter(item => view.matches(item, { me: "maya" })))]));
   expect(kept).toStrictEqual({

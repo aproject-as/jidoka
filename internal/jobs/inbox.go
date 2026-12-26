@@ -7,7 +7,7 @@ const FailedInInbox = 7 * 24 * time.Hour
 
 // InInbox says whether the inbox shows the job at now.
 func (j Job) InInbox(waitsForChecks bool, now time.Time) bool {
-	switch GroupOf(j.State, waitsForChecks) {
+	switch j.Group(waitsForChecks) {
 	case GroupNeedsPerson:
 		return true
 	case GroupFailed:
@@ -35,12 +35,12 @@ func CompareInInbox(one, other Job) int {
 	}
 }
 
-func (j Job) inFailed() bool { return GroupOf(j.State, false) == GroupFailed }
+func (j Job) inFailed() bool { return j.Group(false) == GroupFailed }
 
 // WaitsSince is when the job started to wait for a person, or when it failed. It is nil for a job in
 // any other group.
 func (j Job) WaitsSince(waitsForChecks bool) *time.Time {
-	group := GroupOf(j.State, waitsForChecks)
+	group := j.Group(waitsForChecks)
 	switch {
 	case group != GroupNeedsPerson && group != GroupFailed:
 		return nil

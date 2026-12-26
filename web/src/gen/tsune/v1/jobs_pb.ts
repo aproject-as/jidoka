@@ -3620,7 +3620,8 @@ export enum JobState {
   /**
    * JOB_STATE_PR_READY means the job opened a pull request that is not merged
    * yet. PullRequest.waits_for_checks says whether Tsune merges it once its
-   * checks pass or a person has to.
+   * checks pass or a person has to. Tsune closes the pull request of an eval
+   * job.
    *
    * @generated from enum value: JOB_STATE_PR_READY = 4;
    */
@@ -3671,7 +3672,8 @@ export enum JobGroup {
 
   /**
    * JOB_GROUP_NEEDS_PERSON means the job waits for a person, at an approval
-   * gate or with a pull request that a person has to merge.
+   * gate or with a pull request that a person has to merge. The pull request of
+   * an eval job is not one of these.
    *
    * @generated from enum value: JOB_GROUP_NEEDS_PERSON = 1;
    */
@@ -3687,7 +3689,8 @@ export enum JobGroup {
 
   /**
    * JOB_GROUP_WORKING means Tsune goes on with the job by itself. The job is
-   * queued, runs, or has a pull request that waits for its checks.
+   * queued, runs, or has a pull request that waits for its checks. Or it is an
+   * eval job with a pull request, which Tsune closes.
    *
    * @generated from enum value: JOB_GROUP_WORKING = 3;
    */

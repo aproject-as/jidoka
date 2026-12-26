@@ -3,7 +3,7 @@ import React from "react";
 import { JobPage, JobView } from "./page";
 import { connectFailure, mockApi } from "@/testing/api";
 import { buttonNamed, click, eventually, query, render, staticHtml } from "@/testing/dom";
-import { JobService, JobState, MergeDecision, MergeRisk, PullRequestState, RunService, RunState, UserRole, getJob, job, run, runEvents } from "@/testing/fixtures";
+import { JobGroup, JobService, JobState, MergeDecision, MergeRisk, PullRequestState, RunService, RunState, UserRole, getJob, job, run, runEvents } from "@/testing/fixtures";
 
 const now = new Date().toISOString();
 const hold = "Left open: Tripwire: modifies CI workflow .github/workflows/ci.yml. https://github.com/owner/repo/pull/42";
@@ -37,6 +37,19 @@ test("Merge is on a pull request the merge gate held, for whoever may run jobs",
   expect(mergeShown(held({ mergeGate: undefined }), UserRole.ADMIN), "no merge gate judged it, so it merges on the forge").toBe(false);
   expect(mergeShown(held({ source: "eval" }), UserRole.ADMIN), "an eval job's pull request is never merged").toBe(false);
   expect(mergeShown(held({ pullRequest: { number: 42, waitsForChecks: true } }), UserRole.ADMIN), "Tsune merges one that waits for its checks").toBe(false);
+});
+
+test("the page of an eval job asks nobody to look at its pull request, because Tsune closes it", () => {
+  const page = (init: Parameters<typeof job>[0]) => staticHtml(React.createElement(JobView, { detail: held({ mergeGate: undefined, ...init }), role: UserRole.ADMIN }));
+  const asked = page({ source: "web", group: JobGroup.NEEDS_PERSON });
+  expect(asked).toContain("data-merge-held");
+  expect(asked).toContain("Needs you");
+
+  const replay = page({ source: "eval", group: JobGroup.WORKING });
+  expect(replay).not.toContain("data-merge-held");
+  expect(replay).not.toContain("waits for a person");
+  expect(replay).not.toContain("Needs you");
+  expect(replay, "the pull request stays on the page").toContain("https://github.com/owner/repo/pull/42");
 });
 
 test("Merge shows why the pull request waits and the merge gate's verdict, then merges it from Tsune", async () => {

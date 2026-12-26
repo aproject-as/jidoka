@@ -65,7 +65,7 @@ func jobSummary(ctx context.Context, q queries, m match) (record.FilterCounts, [
 		default:
 			counts.Failed += n
 		}
-		if state := jobs.State(found.State); state != jobs.PRReady && jobs.GroupOf(state, false) == jobs.GroupNeedsPerson {
+		if state := jobs.State(found.State); state != jobs.PRReady && (jobs.Job{State: state}).Group(false) == jobs.GroupNeedsPerson {
 			counts.NeedsPerson += n
 		}
 	}
@@ -74,7 +74,8 @@ func jobSummary(ctx context.Context, q queries, m match) (record.FilterCounts, [
 		return counts, nil, err
 	}
 	for _, watch := range watches {
-		if jobs.GroupOf(jobs.PRReady, ship.StoredWatchWaits(watch.String)) == jobs.GroupNeedsPerson {
+		job := jobs.Job{State: jobs.PRReady, Eval: watch.Source == record.OriginEval}
+		if job.Group(ship.StoredWatchWaits(watch.Shipping.String)) == jobs.GroupNeedsPerson {
 			counts.NeedsPerson++
 		}
 	}

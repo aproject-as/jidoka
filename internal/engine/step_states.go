@@ -273,7 +273,7 @@ func (s startedSteps) addJobState(job record.Job) {
 			s[name] = step
 		}
 	}
-	if merge := s["merge"]; merge.State == stepSucceeded && job.State == jobs.PRReady && !WaitsForChecks(job) {
+	if merge := s["merge"]; merge.State == stepSucceeded && job.State == jobs.PRReady && job.Group(WaitsForChecks(job)) == jobs.GroupNeedsPerson {
 		merge.State = stepHeld
 		s["merge"] = merge
 	}

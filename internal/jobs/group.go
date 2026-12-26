@@ -10,13 +10,14 @@ const (
 	GroupEnded       Group = "ended"
 )
 
-// GroupOf is the group of a job in state. Only a job with a pull request can wait for checks.
-func GroupOf(state State, waitsForChecks bool) Group {
-	switch state {
+// Group is the group of the job. Only a job with a pull request can wait for checks. Tsune closes the
+// pull request of an eval job, so that one needs nobody.
+func (j Job) Group(waitsForChecks bool) Group {
+	switch j.State {
 	case Waiting:
 		return GroupNeedsPerson
 	case PRReady:
-		if waitsForChecks {
+		if waitsForChecks || j.Eval {
 			return GroupWorking
 		}
 		return GroupNeedsPerson

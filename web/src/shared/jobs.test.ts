@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { historyEntry, HistoryKind, job, JobState, MergeDecision, MergeRisk, PullRequestState, runner, runnerJob } from "@/testing/fixtures";
+import { historyEntry, HistoryKind, job, JobGroup, JobState, MergeDecision, MergeRisk, PullRequestState, runner, runnerJob } from "@/testing/fixtures";
 import { failureReason, formatDuration, isFinished, jobsAtOnce, jobState, linkParts, mergeGate, mergeGateDecision, mergeGateRisk, noPullRequest, prChip, prLink, prState, prSummary, runningJobs, sourceLabel, stateLabels } from "./jobs";
 
 test("job states read as the UI's job states, keeping waiting and pr_ready distinct from done", () => {
@@ -8,12 +8,14 @@ test("job states read as the UI's job states, keeping waiting and pr_ready disti
   expect(jobState(job({ state: JobState.WAITING }))).toBe("waiting");
   expect(jobState(job({ state: JobState.PR_READY, pullRequest: { number: 4 } }))).toBe("needs_you");
   expect(jobState(job({ state: JobState.PR_READY, pullRequest: { number: 4, waitsForChecks: true } }))).toBe("waiting_for_ci");
+  expect(jobState(job({ state: JobState.PR_READY, source: "eval", group: JobGroup.WORKING, pullRequest: { number: 4 } })), "Tsune closes the pull request of an eval job").toBe("closing");
   expect(jobState(job({ state: JobState.DONE }))).toBe("done");
   expect(jobState(job({ state: JobState.CANCELLED }))).toBe("cancelled");
   expect(jobState(job({ state: JobState.FAILED }))).toBe("failed");
   expect(jobState(job({ state: JobState.UNSPECIFIED }))).toBe("failed");
   expect(stateLabels.waiting).toBe("Needs approval");
   expect(stateLabels.waiting_for_ci).toBe("Waiting for CI");
+  expect(stateLabels.closing).toBe("Closing");
   expect(stateLabels.needs_you).toBe("Needs you");
   expect(isFinished("waiting")).toBe(false);
   expect(isFinished("waiting_for_ci")).toBe(false);

@@ -236,6 +236,8 @@ func TestStepsOfAJobWithAMergeGateRun(t *testing.T) {
 			"checkout:succeeded@1 implement:succeeded@1 publish:succeeded@1 merge-gate:succeeded@2 merge:succeeded@2"},
 		"a person has to merge": {review(`{"head":"abc","hold":"A person decides"}`), []record.Run{opened, merged}, "merge",
 			"checkout:succeeded@1 implement:succeeded@1 publish:succeeded@1 merge-gate:succeeded@2 merge:held@2"},
+		"an eval job, whose pull request Tsune closes": {jobs.Job{State: jobs.PRReady, Eval: true}, []record.Run{opened, merged}, "merge",
+			"checkout:succeeded@1 implement:succeeded@1 publish:succeeded@1 merge-gate:succeeded@2 merge:succeeded@2"},
 		"the watch is not valid": {review(`{"head":1}`), []record.Run{opened, merged}, "merge",
 			"checkout:succeeded@1 implement:succeeded@1 publish:succeeded@1 merge-gate:succeeded@2 merge:held@2"},
 		"merged": {jobs.Job{State: jobs.Done}, []record.Run{opened, merged}, "merge",

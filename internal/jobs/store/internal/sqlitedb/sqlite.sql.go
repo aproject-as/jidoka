@@ -1596,7 +1596,7 @@ func (q *Queries) ListPRJobs(ctx context.Context, arg ListPRJobsParams) ([]Job, 
 }
 
 const listShippingInState = `-- name: ListShippingInState :many
-SELECT shipping FROM jobs
+SELECT source, shipping FROM jobs
 WHERE state = ?1 AND (CAST(?2 AS BIGINT) = 1 OR repo IN (SELECT value FROM json_each(CAST(?3 AS TEXT)))) AND (CAST(?4 AS TEXT) = '' OR origin = ?4)
 `
 
@@ -1607,9 +1607,14 @@ type ListShippingInStateParams struct {
 	Origin    string
 }
 
+type ListShippingInStateRow struct {
+	Source   string
+	Shipping sql.NullString
+}
+
 // The repos are a JSON array, which counts unless every_repo is 1. An empty
 // origin matches all.
-func (q *Queries) ListShippingInState(ctx context.Context, arg ListShippingInStateParams) ([]sql.NullString, error) {
+func (q *Queries) ListShippingInState(ctx context.Context, arg ListShippingInStateParams) ([]ListShippingInStateRow, error) {
 	rows, err := q.db.QueryContext(ctx, listShippingInState,
 		arg.State,
 		arg.EveryRepo,
@@ -1620,13 +1625,13 @@ func (q *Queries) ListShippingInState(ctx context.Context, arg ListShippingInSta
 		return nil, err
 	}
 	defer rows.Close()
-	var items []sql.NullString
+	var items []ListShippingInStateRow
 	for rows.Next() {
-		var shipping sql.NullString
-		if err := rows.Scan(&shipping); err != nil {
+		var i ListShippingInStateRow
+		if err := rows.Scan(&i.Source, &i.Shipping); err != nil {
 			return nil, err
 		}
-		items = append(items, shipping)
+		items = append(items, i)
 	}
 	if err := rows.Close(); err != nil {
 		return nil, err

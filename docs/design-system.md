@@ -71,7 +71,7 @@ it is a state, such as the runs that failed. Any other series is a neutral step 
 | --- | --- | --- |
 | `stopped` | Failed. The line waits for someone to look. | `octagon-x` |
 | `attention` | Waiting on a person: a gate, an approval, a review. | `hand` |
-| `running` | A runner holds the job, or it waits for CI. | `loader-circle`, spinning |
+| `running` | A runner holds the job, it waits for CI, or Tsune closes its pull request. | `loader-circle`, spinning |
 | `queued` | Accepted, no runner yet. | `clock-3` |
 | `done` | Finished. A merged pull request is done too. | `check`, or `git-merge` when merged |
 | `cancelled` | Stopped on purpose. Nothing to fix. | `ban` |
@@ -83,7 +83,9 @@ it is a state, such as the runs that failed. Any other series is a neutral step 
 `job/states.ts` maps each state of a job, a step and a run onto the palette, with its word. These
 choices are not obvious from the names:
 
-- A job that waits for CI is `running`, because it needs nobody.
+- A job that waits for CI is `running`, because it needs nobody. An eval job with an open pull request
+  is `running` for the same reason. Its word is "Closing", because Tsune closes that pull request.
+  The Evals page shows the outcome of the replay instead.
 - A step that someone sent back is `cancelled`, with the icon `undo-2`. A skipped step and a pending
   step also have icons of their own, so they do not read as cancelled or queued work.
 - A runner that does not respond is `stopped`. A busy one is `running`, and an idle one is `done`.

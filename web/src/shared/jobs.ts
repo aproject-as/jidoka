@@ -1,13 +1,14 @@
 import { HistoryKind, JobGroup, JobState, MergeDecision, MergeRisk, PullRequestState, type HistoryEntry, type Job } from "@/gen/tsune/v1/jobs_pb";
 import type { Runner, RunnerJob } from "@/gen/tsune/v1/runners_pb";
 
-export type JobStateName = "queued" | "running" | "waiting" | "waiting_for_ci" | "needs_you" | "done" | "failed" | "cancelled";
+export type JobStateName = "queued" | "running" | "waiting" | "waiting_for_ci" | "closing" | "needs_you" | "done" | "failed" | "cancelled";
 
 export const stateLabels: Record<JobStateName, string> = {
   queued: "Queued",
   running: "Running",
   waiting: "Needs approval",
   waiting_for_ci: "Waiting for CI",
+  closing: "Closing",
   needs_you: "Needs you",
   done: "Done",
   failed: "Failed",
@@ -26,8 +27,9 @@ export function stateName(state: JobState, waitsForChecks = false): JobStateName
   }
 }
 
-export function jobState(job: Pick<Job, "state" | "pullRequest"> | undefined): JobStateName {
-  return stateName(job?.state ?? JobState.UNSPECIFIED, job?.pullRequest?.waitsForChecks);
+export function jobState(job: Pick<Job, "state" | "group" | "pullRequest"> | undefined): JobStateName {
+  const name = stateName(job?.state ?? JobState.UNSPECIFIED, job?.pullRequest?.waitsForChecks);
+  return name === "needs_you" && job?.group === JobGroup.WORKING ? "closing" : name;
 }
 
 export type GroupId = "needs_person" | "failed" | "on_the_line" | "finished";
@@ -41,12 +43,12 @@ export function groupOf(job: Pick<Job, "group">): GroupId {
   }
 }
 
-export function mergesFromTsune(job: Pick<Job, "state" | "pullRequest" | "mergeGate" | "source"> | undefined): boolean {
+export function mergesFromTsune(job: Pick<Job, "state" | "group" | "pullRequest" | "mergeGate" | "source"> | undefined): boolean {
   return jobState(job) === "needs_you" && Boolean(job?.pullRequest?.number) && Boolean(job?.mergeGate?.decision) && job?.source !== "eval";
 }
 
 export function isFinished(state: JobStateName): boolean {
-  return state === "needs_you" || state === "done" || state === "failed" || state === "cancelled";
+  return state === "needs_you" || state === "closing" || state === "done" || state === "failed" || state === "cancelled";
 }
 
 const prStateLabels: Partial<Record<PullRequestState, string>> = {
