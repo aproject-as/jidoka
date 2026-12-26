@@ -43,6 +43,8 @@ flowchart LR
   inbound route.
 - **Web app.** Its pages are **Home**, **Jobs**, **Pipelines**, **Agents**, **Automations**,
   **Evals**, **Runners**, **Insights** and **Settings**.
+- **Terminal interface.** `tsune` with no command starts it. [`internal/tui`](internal/tui) has the screens
+  and a port for the server. `internal/cli` fills that port through the public API.
 - **Public site.** `site/` holds a static page, apart from the binary and the web app
   ([ADR 0030](docs/adr/0030-the-public-site-is-static-files.md)). GitHub Pages serves it at
   <https://tsune.dev/>.

@@ -205,6 +205,14 @@ func missingConfig(configPath string) error {
 }
 
 func dialControlPlane(ctx context.Context, options *commandOptions, flags serverFlags, needs int32) (controlPlane, error) {
+	plane, err := findControlPlane(options, flags)
+	if err != nil {
+		return controlPlane{}, err
+	}
+	return plane, plane.checkRevision(ctx, needs)
+}
+
+func findControlPlane(options *commandOptions, flags serverFlags) (controlPlane, error) {
 	target := cmp.Or(strings.TrimSpace(flags.url), strings.TrimSpace(os.Getenv(urlEnv)))
 	token := cmp.Or(strings.TrimSpace(flags.token), strings.TrimSpace(os.Getenv(tokenEnv)))
 	var local string
@@ -234,7 +242,7 @@ func dialControlPlane(ctx context.Context, options *commandOptions, flags server
 			return controlPlane{}, &failure{kind: notAllowed, err: err}
 		}
 	}
-	return plane, plane.checkRevision(ctx, needs)
+	return plane, nil
 }
 
 func tokenOfThisMachine(configPath, target, local string) (token, path string, err error) {

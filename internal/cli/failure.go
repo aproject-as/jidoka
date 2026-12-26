@@ -70,7 +70,7 @@ func kindOf(ctx context.Context, command *cobra.Command, started bool, err error
 		return failed
 	}
 	// A pipeline depends on the codes of the commands of a step, and none of them has --json.
-	if command.Flags().Lookup(jsonFlag) == nil {
+	if command.HasParent() && command.Flags().Lookup(jsonFlag) == nil {
 		return usage
 	}
 	if errors.Is(ctx.Err(), context.Canceled) && (errors.Is(err, context.Canceled) || errors.Is(err, os.ErrDeadlineExceeded)) {

@@ -75,9 +75,9 @@ MACOS = (
     "internal/metrics/prometheus/", "internal/runner/", "internal/runnerconfig/", "internal/sandbox/", "internal/updater/",
 )
 
-# The macOS job of a pull request also tests the commands, with the terminal of their tests. They change often
-# and seldom differ there, so they do not start the job.
-MACOS_ALSO_TESTED = ("internal/cli/", "internal/terminaltest/")
+# The macOS job of a pull request also tests the commands and the screens, with the terminal of their tests. They
+# change often and seldom differ there, so they do not start the job.
+MACOS_ALSO_TESTED = ("internal/cli/", "internal/terminaltest/", "internal/tui/")
 
 RUNNER_SIDE = [f"./{folder}..." for folder in sorted(MACOS + MACOS_ALSO_TESTED)]
 

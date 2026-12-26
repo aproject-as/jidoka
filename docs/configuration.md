@@ -590,8 +590,8 @@ credentials, so every run uses the live ones.
 
 ### How a command finds the control plane
 
-`tsune reload`, `tsune blame` and `tsune eval` read no setting and no database to reach the control
-plane. Each one takes the first value that it finds:
+The [terminal interface](commands.md#the-terminal-interface) and each command with `--url` read no setting
+and no database to reach the control plane. Each one takes the first value that it finds:
 
 | Value | Order |
 | --- | --- |
