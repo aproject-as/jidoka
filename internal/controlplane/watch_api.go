@@ -1,10 +1,14 @@
 package controlplane
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
+	"maps"
 	"net/http"
+	"slices"
+	"strings"
 	"time"
 
 	"connectrpc.com/connect"
@@ -23,6 +27,8 @@ const (
 	watchKeepalive     = 30 * time.Second
 	defaultSendTimeout = 30 * time.Second
 	watchEventPage     = 200
+	// A forge that hangs can take 10 seconds for each repository, and the stream sends nothing meanwhile.
+	watchAskTime = 10 * time.Second
 )
 
 type streamKey struct{}
@@ -63,6 +69,8 @@ type watchStream[Message any] struct {
 	heartbeat func() *Message
 	closed    <-chan struct{}
 	quiet     *time.Timer
+	// askAgain can be nil. It runs at each watchKeepalive, also on a stream that is never quiet.
+	askAgain func() error
 }
 
 func newWatchStream[Message any](ctx context.Context, f *feed, stream interface{ Send(*Message) error }, heartbeat func() *Message) *watchStream[Message] {
@@ -75,6 +83,12 @@ func (o *watchStream[Message]) send(message *Message) error {
 }
 
 func (o *watchStream[Message]) follow(w *watcher, onBatch func([]change) error) error {
+	var again <-chan time.Time
+	if o.askAgain != nil {
+		ticker := time.NewTicker(watchKeepalive)
+		defer ticker.Stop()
+		again = ticker.C
+	}
 	pause := func(wake <-chan struct{}, timer <-chan time.Time) error {
 		for {
 			select {
@@ -89,6 +103,10 @@ func (o *watchStream[Message]) follow(w *watcher, onBatch func([]change) error) 
 					return err
 				}
 				if err := o.send(o.heartbeat()); err != nil {
+					return err
+				}
+			case <-again:
+				if err := o.askAgain(); err != nil {
 					return err
 				}
 			case <-wake:
@@ -129,6 +147,51 @@ func (a jobAPI) WatchJobs(ctx context.Context, _ *connect.Request[tsunev1.WatchJ
 	if err := out.send(&tsunev1.WatchJobsResponse{}); err != nil {
 		return err
 	}
+	// unanswered has the time of the last question about each job.
+	unanswered := map[string]time.Time{}
+	name := func(jobID string) error {
+		// A job that is gone is named too, since nothing of it is left to hide.
+		job, err := a.store.Job(ctx, jobID)
+		if err != nil && !errors.Is(err, record.ErrNotFound) {
+			return apicall.Error(err)
+		}
+		if err == nil {
+			may, err := a.callers.MayRead(ctx, job.Repo)
+			switch code := connect.CodeOf(err); {
+			case err == nil && !may, code == connect.CodeNotFound:
+				delete(unanswered, jobID)
+				return nil
+			case code == connect.CodeUnavailable:
+				unanswered[jobID] = time.Now()
+				return nil
+			case err != nil:
+				return err
+			}
+		}
+		delete(unanswered, jobID)
+		return out.send(&tsunev1.WatchJobsResponse{JobId: jobID})
+	}
+	out.askAgain = func() error {
+		if len(unanswered) == 0 {
+			return nil
+		}
+		if err := recheck(ctx); err != nil {
+			return err
+		}
+		started := time.Now()
+		longestFirst := slices.SortedFunc(maps.Keys(unanswered), func(a, b string) int {
+			return cmp.Or(unanswered[a].Compare(unanswered[b]), strings.Compare(a, b))
+		})
+		for _, jobID := range longestFirst {
+			if time.Since(started) >= watchAskTime {
+				return nil
+			}
+			if err := name(jobID); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
 	return out.follow(w, func(batch []change) error {
 		named := map[string]bool{}
 		for _, c := range batch {
@@ -136,21 +199,7 @@ func (a jobAPI) WatchJobs(ctx context.Context, _ *connect.Request[tsunev1.WatchJ
 				continue
 			}
 			named[c.job] = true
-			// A job that is gone is named too, since nothing of it is left to hide.
-			job, err := a.store.Job(ctx, c.job)
-			if err == nil {
-				may, err := a.callers.MayRead(ctx, job.Repo)
-				if code := connect.CodeOf(err); err == nil && !may || code == connect.CodeNotFound || code == connect.CodeUnavailable {
-					continue
-				}
-				if err != nil {
-					return err
-				}
-			}
-			if err != nil && !errors.Is(err, record.ErrNotFound) {
-				return apicall.Error(err)
-			}
-			if err := out.send(&tsunev1.WatchJobsResponse{JobId: c.job}); err != nil {
+			if err := name(c.job); err != nil {
 				return err
 			}
 		}
