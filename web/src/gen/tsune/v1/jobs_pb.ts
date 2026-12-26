@@ -606,8 +606,9 @@ export type StepProgress = Message<"tsune.v1.StepProgress"> & {
 
   /**
    * started_at is when the step started, by the clock of its runner. It is
-   * unset for a gate, and for a step that did not start. It is also unset for a
-   * step that a run passed, until that run reports its results.
+   * unset for a gate that waits or is decided, and for a step that did not
+   * start. It is also unset for a step that a run passed, until that run
+   * reports its results.
    *
    * @generated from field: google.protobuf.Timestamp started_at = 3;
    */

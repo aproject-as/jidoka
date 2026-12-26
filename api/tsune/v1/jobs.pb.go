@@ -1842,8 +1842,9 @@ type StepProgress struct {
 	// STEP_STATE_RUNNING, and it is the step that works now.
 	State StepState `protobuf:"varint,2,opt,name=state,proto3,enum=tsune.v1.StepState" json:"state,omitempty"`
 	// started_at is when the step started, by the clock of its runner. It is
-	// unset for a gate, and for a step that did not start. It is also unset for a
-	// step that a run passed, until that run reports its results.
+	// unset for a gate that waits or is decided, and for a step that did not
+	// start. It is also unset for a step that a run passed, until that run
+	// reports its results.
 	StartedAt *timestamppb.Timestamp `protobuf:"bytes,3,opt,name=started_at,json=startedAt,proto3" json:"started_at,omitempty"`
 	// duration is how long the step took. It is unset until the run of the step
 	// ends, and when no time was recorded.

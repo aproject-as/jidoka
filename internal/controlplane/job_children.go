@@ -15,7 +15,6 @@ import (
 	"github.com/LeonBerner/tsune/internal/jobs"
 	"github.com/LeonBerner/tsune/internal/jobs/record"
 	jobstore "github.com/LeonBerner/tsune/internal/jobs/store"
-	"github.com/LeonBerner/tsune/internal/runs"
 	"github.com/LeonBerner/tsune/internal/step/contract"
 )
 
@@ -34,11 +33,15 @@ func (v jobViews) childJobs(ctx context.Context, parentID string) ([]*tsunev1.Ch
 	if err != nil {
 		return nil, err
 	}
-	children := make([]record.Job, len(linked))
+	children, ids := make([]record.Job, len(linked)), make([]string, len(linked))
 	for index, child := range linked {
-		children[index] = child.Job
+		children[index], ids[index] = child.Job, child.ID
 	}
 	members, err := v.mergers(ctx, children...)
+	if err != nil {
+		return nil, err
+	}
+	decisions, err := v.store.GateDecisions(ctx, ids...)
 	if err != nil {
 		return nil, err
 	}
@@ -49,18 +52,11 @@ func (v jobViews) childJobs(ctx context.Context, parentID string) ([]*tsunev1.Ch
 			return nil, err
 		}
 		var runnerName, summary, gateStep, gateMessage string
-		var startedSteps []string
 		if len(history) > 0 {
 			latestRun := &history[len(history)-1]
 			runnerName = latestRun.Runner
 			if latestRun.Report != nil {
 				summary = strings.TrimSpace(latestRun.Report.Summary)
-			}
-			if len(latestRun.Stages) == 0 && (latestRun.Status == runs.Running || latestRun.Status == runs.Queued) {
-				startedSteps, err = v.store.StartedSteps(ctx, latestRun.ID)
-				if err != nil {
-					return nil, err
-				}
 			}
 		}
 		if summary == "" && (child.State == jobs.Failed || child.State == jobs.Cancelled) {
@@ -93,7 +89,11 @@ func (v jobViews) childJobs(ctx context.Context, parentID string) ([]*tsunev1.Ch
 		for _, later := range child.LaterJobs {
 			view.Later = append(view.Later, &tsunev1.LaterJob{Repo: later.Repo, Title: later.Title, When: later.When, WillNotStart: later.WillNotStart})
 		}
-		for _, step := range engine.StepStates(v.pipelineStepNames(ctx, child.Job, history), child.Job, history, startedSteps) {
+		steps, err := v.stepsOf(ctx, v.engine.FactoryForJob(ctx, child.Job, history), child.Job, history, decisions[child.ID])
+		if err != nil {
+			return nil, err
+		}
+		for _, step := range steps {
 			view.Steps = append(view.Steps, &tsunev1.ChildStep{Name: step.Name, State: stepState(step.State), Duration: millis(step.DurationMillis), Error: step.Error})
 		}
 		views = append(views, view)
@@ -110,13 +110,20 @@ func effectiveRunsOnFrom(loaded *factory.Factory, job record.Job) []string {
 	return engine.EffectiveRunsOn(pipeline, job.RunsOn)
 }
 
-func (v jobViews) pipelineStepNames(ctx context.Context, job record.Job, history []record.Run) []string {
-	pipeline, _ := v.engine.FactoryForJob(ctx, job, history).Pipeline(job.Agent)
+func (v jobViews) stepsOf(ctx context.Context, loaded *factory.Factory, job record.Job, history []record.Run, decisions map[string]jobs.GateDecision) ([]engine.StepState, error) {
+	pipeline, _ := loaded.Pipeline(job.Agent)
 	var names []string
 	for _, step := range pipeline.Steps {
 		names = append(names, step.Name)
 	}
-	return names
+	var last record.Progress
+	if count := len(history); count > 0 && len(history[count-1].Stages) == 0 {
+		var err error
+		if last, err = v.store.RunProgress(ctx, history[count-1].ID); err != nil {
+			return nil, err
+		}
+	}
+	return engine.StepsOf(names, job, history, last, decisions), nil
 }
 
 func pipelineStepsFrom(loaded *factory.Factory, name string, options contract.AgentOptions) []stepView {

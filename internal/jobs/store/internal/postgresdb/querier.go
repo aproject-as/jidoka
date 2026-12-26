@@ -115,6 +115,10 @@ type Querier interface {
 	// The pipelines are a JSON array of names. Eval jobs are left out.
 	ListFinishedJobsOf(ctx context.Context, arg ListFinishedJobsOfParams) ([]string, error)
 	ListForks(ctx context.Context, forkOf string) ([]Job, error)
+	// The job IDs are a JSON array. A job waits from the end of a run until the decision, so the run
+	// that ended last before a decision is the one that stopped at the gate. Each job gives its newest decisions.
+	// With ANY the primary key finds the events, and with IN the planner reads the whole table.
+	ListGateDecisions(ctx context.Context, arg ListGateDecisionsParams) ([]ListGateDecisionsRow, error)
 	// The jobs that perhaps need a person, and the jobs that failed since a time. Job.InInbox decides.
 	ListInboxCandidates(ctx context.Context, arg ListInboxCandidatesParams) ([]Job, error)
 	// The job IDs are a JSON array. A run that measured no change is left out.
@@ -170,7 +174,6 @@ type Querier interface {
 	ListSpendSince(ctx context.Context, since sql.NullString) ([]ListSpendSinceRow, error)
 	// The job IDs are a JSON array. A run that is still going has no end.
 	ListStartedRuns(ctx context.Context, jobIds string) ([]ListStartedRunsRow, error)
-	ListStepEvents(ctx context.Context, run string) ([]string, error)
 	ListStepEventsUpTo(ctx context.Context, arg ListStepEventsUpToParams) ([]string, error)
 	// The job IDs are a JSON array.
 	ListTouches(ctx context.Context, jobIds string) ([]ListTouchesRow, error)

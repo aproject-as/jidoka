@@ -45,7 +45,7 @@ covers:
   - internal/jobs/store/run_jobs.go#countActiveRuns
   - internal/jobs/store/run_jobs.go#mayQueueRun
   - internal/jobs/store/queries/runs_shared.sql
-sync_commit: 9511e991b380a786d0d0eb33d8e798cbabb412af
+sync_commit: 96fb263db3c1161446b3783f50479cc48be29425
 ---
 
 # Run leases
