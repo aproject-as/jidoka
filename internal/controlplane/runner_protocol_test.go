@@ -270,8 +270,9 @@ func TestAnOlderRunnerIsToldToUpdate(t *testing.T) {
 	runner := p.WithToken(p.NewRunner(t, "runner-1").Token)
 	for _, call := range []string{"Exchange", "RefreshToken"} {
 		answer := runner.Post(t, "/api/tsune.runner.v1.RunnerProtocol/"+call, struct{}{})
-		if answer.Status != http.StatusPreconditionFailed || !strings.Contains(answer.Body, "older than the control plane") {
-			t.Errorf("%s = %d %s", call, answer.Status, answer.Body)
+		var refusal struct{ Code, Message string }
+		if err := json.Unmarshal([]byte(answer.Body), &refusal); err != nil || answer.Status < http.StatusBadRequest || refusal.Code != connect.CodeFailedPrecondition.String() || !strings.Contains(refusal.Message, "Update Tsune on the host of the runner") {
+			t.Errorf("%s = %d %s, want a failed precondition that says what to update", call, answer.Status, answer.Body)
 		}
 	}
 	for _, call := range []string{"Connect", "Exchange"} {
