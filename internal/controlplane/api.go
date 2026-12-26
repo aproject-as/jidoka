@@ -2,7 +2,6 @@ package controlplane
 
 import (
 	"context"
-	"encoding/json"
 	"fmt"
 	"net/http"
 	"strings"
@@ -96,7 +95,7 @@ func (s *Server) authorized(method protoreflect.MethodDescriptor, next http.Hand
 		scope, ok := accessScope(needed)
 		if !ok && needed != tsunev1.Access_ACCESS_FORGE {
 			refusedWith(r.Context(), http.StatusInternalServerError)
-			writeConnectError(w, http.StatusInternalServerError, s.internal(r.URL.Path, fmt.Errorf("%s has no access in the API contract", r.URL.Path)))
+			writeConnectError(w, r, http.StatusInternalServerError, s.internal(r.URL.Path, fmt.Errorf("%s has no access in the API contract", r.URL.Path)))
 			return
 		}
 		check := func() (Principal, int, error) {
@@ -116,7 +115,7 @@ func (s *Server) authorized(method protoreflect.MethodDescriptor, next http.Hand
 		p, status, err := check()
 		if err != nil {
 			refusedWith(r.Context(), status)
-			writeConnectError(w, status, err)
+			writeConnectError(w, r, status, err)
 			return
 		}
 		ctx := apicall.WithRequest(withPrincipal(r.Context(), p), r)
@@ -190,9 +189,9 @@ func accessScope(access tsunev1.Access) (string, bool) {
 	return "", false
 }
 
-func writeConnectError(w http.ResponseWriter, status int, err error) {
-	code := connectCode(status)
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(status)
-	_ = json.NewEncoder(w).Encode(map[string]string{"code": code.String(), "message": err.Error()})
+var refusals = connect.NewErrorWriter()
+
+// A stream, gRPC and gRPC-Web carry the error in their body or trailers, so their HTTP status is 200.
+func writeConnectError(w http.ResponseWriter, r *http.Request, status int, err error) {
+	_ = refusals.Write(w, r, connect.NewError(connectCode(status), err))
 }

@@ -727,6 +727,11 @@ the codes that you will meet:
 | `permission_denied`, with `cross-origin request blocked` | 403 | A browser sent the call from a page of another origin. The API refuses it, reads included, also with a valid token |
 | `unknown`, with `misdirected request` | 421 | The URL of the call names a host that the control plane does not answer to. [Host names](#host-names) lists the names that work |
 
+A [stream](#streams), and each call over gRPC or gRPC-Web, answers with the HTTP status 200, also when
+Tsune refuses the token. The code and the message are then in the last frame, the headers or the
+trailers, as the protocol says. A client library reads them for you. This does not hold for the last
+two rows of the table. They have their own HTTP status in each protocol.
+
 ## Host names
 
 The host in `TSUNE_URL` must be one that the control plane answers to:
@@ -906,6 +911,18 @@ watch ends the stream with `NOT_FOUND`.
 `WatchJobs` names a job when it is new, gets a new event, or is deleted. It also names a job when
 one of its runs is queued, started or ended. Several changes to one job close together can come
 as one message.
+
+If the forge does not say whether you can read a job, the stream does not name the job. The stream
+asks again every 30 seconds, and names the job when the forge says yes. It starts with the job that it
+asked about longest ago. Tsune asks a forge that failed about the same repository at most once a
+minute. So the name can come about a minute and a half after the forge is back.
+
+It can take longer while other repositories hang. Each job that waits can add up to about 30 seconds.
+So with many jobs in such repositories, it can take much longer than some minutes.
+
+The stream sends nothing while it waits for the forge, also no heartbeat. One question can take 10
+seconds. With one repository that hangs, the stream waits about 10 seconds in each minute, and with
+several about 20 seconds. It can wait longer when jobs in several of them change at the same time.
 
 ## Keep the examples true
 
