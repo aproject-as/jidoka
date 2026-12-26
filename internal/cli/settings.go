@@ -121,7 +121,8 @@ func checkConfigFlag(command *cobra.Command, path string) error {
 		return nil
 	}
 	name := configFile
-	switch words := strings.Fields(command.CommandPath()); words[1] {
+	_, names, _ := strings.Cut(command.CommandPath(), " ")
+	switch first, _, _ := strings.Cut(names, " "); first {
 	case "init":
 		return initTakesFolder(path)
 	case "runner", "kubernetes":

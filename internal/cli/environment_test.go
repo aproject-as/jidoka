@@ -9,7 +9,7 @@ import (
 )
 
 func TestOnlyTheseCommandsHideTheirEnvironment(t *testing.T) {
-	hide := []string{"tsune start", "tsune runner", "tsune runner start", "tsune runner check", "tsune eval start"}
+	hide := []string{"tsune", "tsune start", "tsune runner", "tsune runner start", "tsune runner check", "tsune eval start"}
 	seen := 0
 	var check func(command *cobra.Command)
 	check = func(command *cobra.Command) {
@@ -50,7 +50,9 @@ func TestAWordOfAPersonDoesNotHideTheEnvironment(t *testing.T) {
 		"job show start":                    false,
 		"token create runner":               false,
 		"nope start":                        false,
-		"":                                  false,
+		"":                                  true,
+		"--url http://127.0.0.1:1":          true,
+		"--url http://127.0.0.1:1 job list": false,
 	} {
 		if got := hidesEnvironment(strings.Fields(text)); got != want {
 			t.Errorf("tsune %s hides its environment: %t, want %t", text, got, want)

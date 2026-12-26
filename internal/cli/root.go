@@ -81,9 +81,13 @@ func newGroup(name, short, long string) *cobra.Command {
 }
 
 func newRootCommand(options *commandOptions) *cobra.Command {
+	var server serverFlags
 	root := &cobra.Command{
-		Use:           "tsune",
-		Short:         "Assign work to coding agents and track every run",
+		Use:   "tsune",
+		Short: "Assign work to coding agents and track every run",
+		Long: "Assign work to coding agents and track every run.\n\n" +
+			"With no command, on a terminal, tsune starts the terminal interface. It shows to which server it is connected, and q ends it. " +
+			"In a pipe, it prints this help.",
 		SilenceErrors: true,
 		SilenceUsage:  true,
 		PersistentPreRunE: func(command *cobra.Command, _ []string) error {
@@ -92,7 +96,15 @@ func newRootCommand(options *commandOptions) *cobra.Command {
 			}
 			return checkConfigFlag(command, options.configPath)
 		},
+		RunE: func(command *cobra.Command, args []string) error {
+			if !showsProgram(args, options.stdin, options.stdout) {
+				return command.Help()
+			}
+			return runProgram(command.Context(), options, server)
+		},
 	}
+	// After the first AddCommand, each command would inherit these flags.
+	server.add(root, "API token that can read")
 	root.PersistentFlags().StringVar(&options.configPath, "config", "", "settings file, whose directory then takes the place of ~/.tsune (default ~/.tsune/config.yaml, or ~/.tsune/runner.yaml for a runner)")
 	root.AddCommand(newInitCommand(options))
 	root.AddCommand(newSetupCommand(options))

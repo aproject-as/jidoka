@@ -23,10 +23,40 @@ print it as JSON, and its exit code says what to do next.
 A command with `--url` follows no redirect. So `TSUNE_URL` must be the final address, such as the one with
 `https`.
 
+## The terminal interface
+
+`tsune` with no command, on a terminal, starts the terminal interface. Today it has one screen. The screen says
+to which server it is connected, or why it is not connected:
+
+```text
+── Tsune ───────────────────────────────────────────────────────────────────────
+
+   Connected to http://127.0.0.1:7331
+
+── q quit ──────────────────────────────────────────────────────────────────────
+```
+
+- It [finds the server](configuration.md#how-a-command-finds-the-control-plane) as each other command does, also
+  with `--url`, `--token` and `--config`. Put these flags after `tsune`, with no command.
+- It starts no server. If no server runs, start one with `tsune start` in another terminal. Then press `q`, and
+  start `tsune` again, because the screen does not look again by itself.
+- `q` and Ctrl+C end it. Ctrl+Z pauses it, and `fg` in the shell brings it back.
+  If no shell with job control started it, Ctrl+Z does nothing, and the screen comes back after a moment.
+- A long reason ends with `…` when the window is too small for all of it. The screen keeps at most 4 KB of a reason.
+  A command such as `tsune job list` prints all of it.
+- To turn off the colors, set `NO_COLOR` to any value.
+
+If stdin or stdout is not a terminal, `tsune` prints the help. It also does so when `TERM` is `dumb`, empty or not
+set. `tsune --help` always prints it.
+
+The exit code is 0 after `q` and Ctrl+C, 130 after a signal and 1 after a fault in Tsune. It is 2 when the use is
+wrong, such as a `--url` that is not a URL.
+
 ## Commands of a person
 
 | Command | What it does | `--json` |
 | --- | --- | --- |
+| `tsune` | Start the [terminal interface](#the-terminal-interface) | No |
 | `tsune init [directory]` | Create the default configuration in `~/.tsune`, or in the directory that you name | No |
 | `tsune start` | Start the control plane | No |
 | `tsune reload` | [Apply a change](configuration.md#apply-a-change-without-a-restart) to `config.yaml` or the factory without a restart | Yes |
@@ -271,7 +301,8 @@ something. The control plane can finish the work, and then the answer gets lost.
 `tsune reload` exits with 0 also when a change needs a restart. A script must read `restartNeeded` in the
 JSON.
 
-The other commands of a person exit with 0, 1 or 2. The commands of a step have their own codes, because a
+The terminal interface has [exit codes of its own](#the-terminal-interface). The other commands of a person exit
+with 0, 1 or 2. The commands of a step have their own codes, because a
 pipeline depends on them.
 
 ## Output
@@ -322,8 +353,8 @@ These commands have an answer of their own:
 | --- | --- | --- |
 | `--json` | Each one with Yes in the table | Print the answer and an error as JSON |
 | `--yes` | `project remove`, `job delete` | Do not ask |
-| `--url` | `project`, `job`, `reload`, `eval`, `blame` | The URL of the control plane |
-| `--token` | `project`, `job`, `reload`, `eval`, `blame` | The token for the control plane |
+| `--url` | `tsune` with no command, `project`, `job`, `reload`, `eval`, `blame` | The URL of the control plane |
+| `--token` | `tsune` with no command, `project`, `job`, `reload`, `eval`, `blame` | The token for the control plane |
 | `--config` | Each one that reads `config.yaml` or `runner.yaml`, or that finds the control plane itself | The settings file. Its directory takes the place of [`~/.tsune`](configuration.md#set-up-the-configuration-directory) |
 
 **Caution:** Set `TSUNE_TOKEN` in place of `--token`. The list of processes shows a token on the command
@@ -341,8 +372,8 @@ line to other users of the machine.
   its steps.
 - `tsune job list` and `tsune job show` count a wide character, such as a Japanese one, as two columns. A
   terminal that shows other characters wide too can break a line.
-- `tsune start`, `tsune runner` and `tsune eval start` hide their environment from other processes. They
-  refuse an environment of more than 64 KiB. Start them with fewer variables.
+- The terminal interface, `tsune start`, `tsune runner` and `tsune eval start` hide their environment from
+  other processes. They refuse an environment of more than 64 KiB. Start them with fewer variables.
 - `tsune eval report --wait` and `tsune eval compare --wait` ask again after each error with exit code 5,
   when they got a report before. After 10 minutes with no report, they exit with 5. Each report starts the
   10 minutes again, so a wait on an eval that runs has no time limit.

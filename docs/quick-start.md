@@ -73,6 +73,9 @@ curl -fsSL https://raw.githubusercontent.com/LeonBerner/tsune/main/install.sh | 
    tsune job show <job>
    ```
 
+To see in the terminal if a server runs, use `tsune` with no command. It says to which server it is
+connected, and `q` ends it. This [terminal interface](commands.md#the-terminal-interface) shows no jobs yet.
+
 To work in the web app, open `http://127.0.0.1:7331`, paste the token to sign in, and select
 **New job**. To connect another repository, use `tsune project add owner/name`.
 [Commands](commands.md#start-a-job) has each way to give a prompt.

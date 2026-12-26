@@ -11,6 +11,8 @@ import (
 	"syscall"
 	"testing"
 	"time"
+
+	"golang.org/x/sys/unix"
 )
 
 // Open returns both sides: the test reads and types at the screen, and the command gets the terminal.
@@ -59,14 +61,23 @@ func (p *Person) Write(text []byte) (int, error) {
 	return p.seen.Write(text)
 }
 
-func (p *Person) Seen() string {
+func (p *Person) Seen() string { return strings.ReplaceAll(p.Bytes(), "\r\n", "\n") }
+
+// Bytes is all that the terminal got, for Replay.
+func (p *Person) Bytes() string {
 	p.mu.Lock()
 	defer p.mu.Unlock()
-	return strings.ReplaceAll(p.seen.String(), "\r\n", "\n")
+	return p.seen.String()
 }
 
 // SeenAll is for a command that ended. Its last output can still be on the way to the screen.
 func (p *Person) SeenAll(t testing.TB) string {
+	t.Helper()
+	return strings.ReplaceAll(p.AllBytes(t), "\r\n", "\n")
+}
+
+// AllBytes is to Bytes what SeenAll is to Seen.
+func (p *Person) AllBytes(t testing.TB) string {
 	t.Helper()
 	const mark = "=== the command ended ==="
 	timeout := time.After(10 * time.Second)
@@ -77,10 +88,10 @@ func (p *Person) SeenAll(t testing.TB) string {
 		case <-timeout:
 			t.Fatal("the terminal did not end")
 		}
-		return p.Seen()
+		return p.Bytes()
 	}
 	for {
-		if seen, _, found := strings.Cut(p.Seen(), mark); found {
+		if seen, _, found := strings.Cut(p.Bytes(), mark); found {
 			return seen
 		}
 		select {
@@ -88,6 +99,14 @@ func (p *Person) SeenAll(t testing.TB) string {
 			t.Fatal("the terminal shows nothing more")
 		case <-time.After(5 * time.Millisecond):
 		}
+	}
+}
+
+func SetSize(t testing.TB, terminal *os.File, columns, rows int) {
+	t.Helper()
+	size := &unix.Winsize{Col: uint16(columns), Row: uint16(rows)}
+	if err := unix.IoctlSetWinsize(int(terminal.Fd()), unix.TIOCSWINSZ, size); err != nil {
+		t.Fatal(err)
 	}
 }
 

@@ -82,6 +82,13 @@ a request to a host that the credential is bound to
   Without this, `gh` uses the login that a person stored. Only `StoredToken` in `internal/forge/github` reads
   that login, and only `withGitHubLogin` calls it, after a yes. Before a part of Tsune gets the login that the
   question does not name, ask again, and keep that answer under another word in `state/gh-login`.
+- The terminal interface takes `TSUNE_TOKEN` out of its environment before it starts, so that no program that it
+  starts can get the token. Never import `lipgloss` or `bubbles`, because `lipgloss` runs `tmux` with the whole
+  environment before `main`, in each command of `tsune`. Bubble Tea also runs `tmux` when a view has an image, or
+  when it gets no color profile.
+- Bubble Tea prints a panic with each secret in it. So `internal/tui` catches a panic first, and `internal/cli`
+  masks its text. `guarded` in `internal/tui` does not see a command inside `tea.Batch` or `tea.Sequence`. Put
+  each of those behind `guarded` too.
 - `tsune forge` reads no `config.yaml`, because Git runs it in the folder of any repository.
 
 ## What the control plane does not trust

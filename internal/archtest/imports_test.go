@@ -254,6 +254,17 @@ var rules = []rule{
 		mustNot: []string{"internal/cli/..."},
 		why:     "only cmd/tsune wires the commands together",
 	},
+	{
+		from:    []string{"internal/tui/..."},
+		mayOnly: []string{"api/tsune/v1", "internal/tui/..."},
+		why:     "a screen knows the words of the API and gets its calls through a port, so the command finds the server, the token and the settings",
+	},
+	{
+		from:    []string{"internal/...", "cmd/..."},
+		except:  []string{"internal/cli", "internal/tui/..."},
+		mustNot: []string{"internal/tui/..."},
+		why:     "only the command starts the terminal interface",
+	},
 }
 
 func TestImportsFollowTheDependencyRule(t *testing.T) {
@@ -264,7 +275,7 @@ func TestImportsFollowTheDependencyRule(t *testing.T) {
 	for _, problem := range checkTestPackages(graph) {
 		t.Error(problem)
 	}
-	for _, rule := range []libraryRule{metricsLibraries, sqlLibraries, jobWordsLibraries} {
+	for _, rule := range []libraryRule{metricsLibraries, sqlLibraries, jobWordsLibraries, terminalLibraries} {
 		for _, problem := range checkLibraries(libraries, rule) {
 			t.Error(problem)
 		}
@@ -347,6 +358,12 @@ var metricsLibraries = libraryRule{
 	libraries: []string{"github.com/prometheus/", "go.opentelemetry.io/otel/metric", "go.opentelemetry.io/otel/sdk/metric"},
 	only:      []string{"internal/metrics/..."},
 	why:       "a module records through the metrics port, and only its adapters may use a metrics library",
+}
+
+var terminalLibraries = libraryRule{
+	libraries: screenLibraries,
+	only:      []string{"internal/tui/..."},
+	why:       "only the screens know the library that draws them",
 }
 
 func importGraph(t *testing.T) (graph, libraries map[string][]string) {

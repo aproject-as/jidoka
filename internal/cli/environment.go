@@ -31,7 +31,7 @@ func HideEnvironment(args []string) error {
 	if descriptor := os.Getenv(environmentFD); descriptor != "" {
 		return takeEnvironment(descriptor)
 	}
-	if !hidesEnvironment(args) {
+	if !hidesEnvironment(args) || !startsWork(args) {
 		return nil
 	}
 	executable, err := os.Executable()
@@ -67,9 +67,21 @@ func HideEnvironment(args []string) error {
 }
 
 func hidesEnvironment(args []string) bool {
-	command, _, _ := newRootCommand(&commandOptions{}).Find(args)
+	command, _, err := newRootCommand(&commandOptions{}).Find(args)
+	if !command.HasParent() {
+		return err == nil
+	}
 	path := command.CommandPath() + " "
 	return slices.ContainsFunc(hiddenEnvironment, func(hidden string) bool { return strings.HasPrefix(path, "tsune "+hidden+" ") })
+}
+
+// Plain tsune that prints only the help must also work with an environment that is too large to hide.
+func startsWork(args []string) bool {
+	root := newRootCommand(&commandOptions{})
+	if command, _, _ := root.Find(args); command.HasParent() {
+		return true
+	}
+	return root.ParseFlags(args) == nil && showsProgram(root.Flags().Args(), os.Stdin, os.Stdout)
 }
 
 // takeEnvironment reads the environment HideEnvironment wrote. os.Setenv

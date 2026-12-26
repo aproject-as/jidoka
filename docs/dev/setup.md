@@ -114,7 +114,8 @@ a package that needs a database, `git` or a server.
   egress proxy makes. Give these an address of their own.
 - A test must not use the login that a person has in the real `gh`. In `internal/cli` and `internal/e2e`, the
   `TestMain` calls `fakegh.Refuse`, so a test that forgets `fakegh.Install` fails.
-- `internal/terminaltest` is the terminal for a test of a command that asks a person a question.
+- `internal/terminaltest` is the terminal for a test of a command that asks a person a question. Its `Replay`
+  gives the screen that the output of a program draws, and what the program left on.
 - The sandbox tests fail or skip inside another sandbox. Run them outside one.
 
 | Variable | Use |
@@ -200,7 +201,7 @@ differ. `scripts/tlc.sh` runs a model. It downloads the pinned `tla2tools.jar` o
 | --- | --- |
 | `Linux checks`, `Linux tests` | Any code |
 | `Image builds` | A Dockerfile of a deployment, or how the web app is built and embedded |
-| `macOS checks` | The runner side, without `internal/cli`, or a file for macOS |
+| `macOS checks` | The runner side, without `internal/cli` and `internal/tui`, or a file for macOS |
 | `PostgreSQL 16 tests` | A package that the job tests, a store or SQL |
 | `Web UI checks` | The web app or `docs/design-system/` |
 | `Formal checks` | A file that a formal check covers, or the test that holds its search |
@@ -212,8 +213,8 @@ differ. `scripts/tlc.sh` runs a model. It downloads the pinned `tla2tools.jar` o
   each needed check passed.
 - A deleted or moved file in `internal/` or `api/` also runs them all, apart from two. `macOS checks` and
   `Formal checks` follow the old and the new path of the file.
-- `macOS checks` tests only the runner side and the commands for a pull request. The run of each day and
-  the run before a release test every package there.
+- `macOS checks` tests only the runner side, the commands and the screens for a pull request. The
+  run of each day and the run before a release test every package there.
 - A draft skips `macOS checks`, because GitHub has few Macs. They run when you mark it as ready.
 - All checks also run each day on `main` and before a release, but not after a merge. So a fault on
   macOS or PostgreSQL can reach `main`, but not a release. To run them all on a branch, start the `CI`
