@@ -238,6 +238,14 @@ func (a jobAPI) GetJob(ctx context.Context, request *connect.Request[tsunev1.Get
 		return nil, apicall.Error(err)
 	}
 	loaded := a.engine.FactoryForJob(ctx, record, history)
+	decisions, err := a.store.GateDecisions(ctx, record.ID)
+	if err != nil {
+		return nil, apicall.Error(err)
+	}
+	steps, err := a.stepsOf(ctx, loaded, record, history, decisions[record.ID])
+	if err != nil {
+		return nil, apicall.Error(err)
+	}
 	response := &tsunev1.GetJobResponse{
 		Job:         a.jobMessage(record, jobStateOf(record.State, anyRunning(history)), effectiveRunsOnFrom(loaded, record), members),
 		Figures:     figuresMessage(figures),
@@ -246,6 +254,7 @@ func (a jobAPI) GetJob(ctx context.Context, request *connect.Request[tsunev1.Get
 		Hold:        engine.HoldOf(record, entries),
 		Compared:    compared,
 		StartCommit: startCommit,
+		Progress:    stepProgress(steps),
 	}
 	if gate := response.Job.Gate; gate != nil {
 		gate.SendBackTo = a.actions.SendBackStep(record)
@@ -551,6 +560,14 @@ func runMessage(run record.Run) *tsunev1.Run {
 		})
 	}
 	return message
+}
+
+func stepProgress(steps []engine.StepState) []*tsunev1.StepProgress {
+	var progress []*tsunev1.StepProgress
+	for _, step := range steps {
+		progress = append(progress, &tsunev1.StepProgress{Name: step.Name, State: stepState(step.State), StartedAt: timestamp(step.StartedAt), Duration: millis(step.DurationMillis), Error: step.Error, RunId: step.RunID})
+	}
+	return progress
 }
 
 func routeMessage(route *runnerv1.Route) *tsunev1.RunRoute {

@@ -126,7 +126,7 @@ curl -sS -G "$TSUNE_URL/api/tsune.v1.JobService/ListJobs" \
 
 `tsune.v1.JobService/GetJob` returns one job with everything about it. That is its history, its
 runs with the result of each step, and the jobs it started (`children`). It also gives the
-pipeline's steps, and what keeps a queued run from starting.
+pipeline's steps, how far the job is in them (`progress`), and what keeps a queued run from starting.
 
 ```sh
 curl -sS -G "$TSUNE_URL/api/tsune.v1.JobService/GetJob" \
@@ -191,12 +191,44 @@ curl -sS -G "$TSUNE_URL/api/tsune.v1.JobService/GetJob" \
   "steps": [
     {"name": "checkout"},
     {"name": "implement", "agents": [{"name": "implementer", "options": {"harness": "claude"}}]}
+  ],
+  "progress": [
+    {"name": "checkout", "state": "STEP_STATE_SUCCEEDED", "startedAt": "2026-11-22T15:00:31Z", "duration": "3.2s", "runId": "r_5d2b1e90"},
+    {"name": "implement", "state": "STEP_STATE_SUCCEEDED", "startedAt": "2026-11-22T15:00:35Z", "duration": "212s", "runId": "r_5d2b1e90"}
   ]
 }
 ```
 
 [Job states](#job-states) says what each `state` means, and [Job sources](#job-sources) says what
 each `source` means.
+
+`progress` says how far the job is in the steps of its pipeline, in order, also while a run works. So
+you need no run events to show the steps. The `steps` of a run stay empty until that run ends.
+
+- `progress` joins the runs since the job last started from its first step. The latest merge gate run
+  replaces an earlier one.
+- At most one step is `STEP_STATE_RUNNING`, and that step works now. It has a `startedAt` and no
+  `duration`.
+- A step that the working run passed is `STEP_STATE_SUCCEEDED`. It has no times until the run ends.
+- A step that did not start is `STEP_STATE_PENDING` while the job works or waits, or while its last run
+  still works. After that, it is `STEP_STATE_SKIPPED`.
+- If the runner of a run was lost and reported no results, the steps that the run started are
+  `STEP_STATE_UNKNOWN`. The step where the runner was lost keeps its `startedAt`.
+- A gate shows the decision that Tsune recorded for it: `STEP_STATE_APPROVED`, `STEP_STATE_DENIED` or
+  `STEP_STATE_TIMED_OUT`. It keeps the decision until a later run does the gate again. A gate that a person
+  sent back counts as not started. If the job was cancelled before anyone decided, the gate is
+  `STEP_STATE_CANCELLED`. A gate that waits, or that is decided, has no `startedAt`.
+- `runId` is the run that the state comes from. Give it to [`GetRunOutput`](#read-a-runs-output) to read
+  the output of the step. A gate has the run that stopped at it, also after an approval or a denial. A step
+  that is pending or skipped has no `runId`.
+- `checkout` has the `runId` of the run whose state it shows. If a later run checks out again and
+  passes, `checkout` keeps the state and the `runId` of the earlier run.
+- If a run had a step that the pipeline no longer has, the steps that the runs reported come first. While
+  a run is queued or works, the other steps of the pipeline follow.
+- `error` says why a step failed. It can hold the last line that a failed command printed, with secrets
+  masked. The `steps` of a run have the same text.
+
+The `steps` of each job in `children` follow the same rules, but have no `startedAt`.
 
 ## Find the jobs behind commits
 

@@ -178,11 +178,6 @@ UPDATE run_activity_events SET body = sqlc.arg(body) WHERE run = sqlc.arg(run) A
 -- name: MarkOutputCompacted :exec
 UPDATE runs SET output_compacted = 1 WHERE id = sqlc.arg(id);
 
--- name: ListStepEvents :many
-SELECT body FROM run_activity_events
-WHERE run = sqlc.arg(run) AND body LIKE '%"step.started"%'
-ORDER BY sequence;
-
 -- name: ListStepEventsUpTo :many
 SELECT body FROM run_activity_events
 WHERE run = sqlc.arg(run) AND sequence <= sqlc.arg(up_to) AND body LIKE '%"step.started"%'

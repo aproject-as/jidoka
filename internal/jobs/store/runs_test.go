@@ -4,7 +4,6 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -382,7 +381,7 @@ func TestAStepNamedWithANULIsStoredWithoutIt(t *testing.T) {
 	}
 }
 
-func TestStartedStepsAndTheStepAtASequence(t *testing.T) {
+func TestTheStepAtASequence(t *testing.T) {
 	f := open(t)
 	runID := f.running("job-1", "runner-1")
 	ctx := t.Context()
@@ -394,10 +393,6 @@ func TestStartedStepsAndTheStepAtASequence(t *testing.T) {
 		event(5, "process.output", ""),
 	}); err != nil {
 		t.Fatal(err)
-	}
-	steps, err := f.store.StartedSteps(ctx, runID)
-	if err != nil || fmt.Sprint(steps) != "[checkout review]" {
-		t.Fatalf("started steps = %v, err = %v", steps, err)
 	}
 	for at, want := range map[int64]string{0: "", 1: "", 2: "checkout", 3: "checkout", 4: "review", 5: "review"} {
 		if got, err := f.store.StepAt(ctx, runID, at); err != nil || got != want {

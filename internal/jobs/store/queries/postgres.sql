@@ -167,6 +167,20 @@ ORDER BY seq DESC LIMIT CAST(sqlc.arg(page) AS BIGINT) OFFSET CAST(sqlc.arg(skip
 -- The job IDs are a JSON array.
 SELECT job_id, type, body FROM job_events WHERE job_id IN (SELECT jsonb_array_elements_text(CAST(CAST(sqlc.arg(job_ids) AS TEXT) AS JSONB))) ORDER BY job_id, seq;
 
+-- name: ListGateDecisions :many
+-- The job IDs are a JSON array. A job waits from the end of a run until the decision, so the run
+-- that ended last before a decision is the one that stopped at the gate. Each job gives its newest decisions.
+-- With ANY the primary key finds the events, and with IN the planner reads the whole table.
+SELECT decided.job_id, decided.type, CAST((
+  SELECT ended.body FROM job_events ended
+  WHERE ended.job_id = decided.job_id AND ended.seq < decided.seq AND ended.type = 'run.ended'
+  ORDER BY ended.seq DESC LIMIT 1) AS TEXT) AS ended
+FROM (
+  SELECT job_id, seq, type, ROW_NUMBER() OVER (PARTITION BY job_id ORDER BY seq DESC) AS newest FROM job_events
+  WHERE job_id = ANY(ARRAY(SELECT jsonb_array_elements_text(CAST(CAST(sqlc.arg(job_ids) AS TEXT) AS JSONB))))
+    AND type IN ('gate.approved', 'gate.denied', 'gate.sent_back', 'gate.timed_out')) decided
+WHERE decided.newest <= CAST(sqlc.arg(page) AS BIGINT);
+
 -- name: ListJobOrigins :many
 SELECT DISTINCT origin FROM jobs WHERE origin <> '' AND (CAST(sqlc.arg(every_repo) AS BIGINT) = 1 OR repo IN (SELECT jsonb_array_elements_text(CAST(CAST(sqlc.arg(repos) AS TEXT) AS JSONB)))) ORDER BY origin;
 

@@ -152,3 +152,30 @@ func (s *Store) FirstTurns(ctx context.Context, ids []string) (map[string]record
 	}
 	return turns, nil
 }
+
+const maxGateDecisions = 1000
+
+var decisionOf = map[eventsv1.Type]jobs.GateDecision{
+	eventsv1.GateApproved: jobs.Approved, eventsv1.GateDenied: jobs.Denied,
+	eventsv1.GateSentBack: jobs.SentBack, eventsv1.GateTimedOut: jobs.TimedOut,
+}
+
+// GateDecisions gives the decisions of each job by the ID of the run that stopped at the gate.
+func (s *Store) GateDecisions(ctx context.Context, jobIDs ...string) (map[string]map[string]jobs.GateDecision, error) {
+	rows, err := s.pool.ListGateDecisions(ctx, sqlitedb.ListGateDecisionsParams{JobIds: names(jobIDs), Page: maxGateDecisions})
+	if err != nil {
+		return nil, err
+	}
+	decisions := map[string]map[string]jobs.GateDecision{}
+	for _, row := range rows {
+		var ended eventsv1.Ended
+		if err := json.Unmarshal([]byte(row.Ended), &ended); err != nil {
+			return nil, fmt.Errorf("an event of job %s: %w", row.JobID, err)
+		}
+		if decisions[row.JobID] == nil {
+			decisions[row.JobID] = map[string]jobs.GateDecision{}
+		}
+		decisions[row.JobID][ended.Run] = decisionOf[eventsv1.Type(row.Type)]
+	}
+	return decisions, nil
+}

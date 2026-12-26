@@ -1297,35 +1297,6 @@ func (q *Queries) ListSpendSince(ctx context.Context, since sql.NullString) ([]L
 	return items, nil
 }
 
-const listStepEvents = `-- name: ListStepEvents :many
-SELECT body FROM run_activity_events
-WHERE run = ?1 AND body LIKE '%"step.started"%'
-ORDER BY sequence
-`
-
-func (q *Queries) ListStepEvents(ctx context.Context, run string) ([]string, error) {
-	rows, err := q.db.QueryContext(ctx, listStepEvents, run)
-	if err != nil {
-		return nil, err
-	}
-	defer rows.Close()
-	var items []string
-	for rows.Next() {
-		var body string
-		if err := rows.Scan(&body); err != nil {
-			return nil, err
-		}
-		items = append(items, body)
-	}
-	if err := rows.Close(); err != nil {
-		return nil, err
-	}
-	if err := rows.Err(); err != nil {
-		return nil, err
-	}
-	return items, nil
-}
-
 const listStepEventsUpTo = `-- name: ListStepEventsUpTo :many
 SELECT body FROM run_activity_events
 WHERE run = ?1 AND sequence <= ?2 AND body LIKE '%"step.started"%'

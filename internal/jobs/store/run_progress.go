@@ -116,24 +116,6 @@ func EventStepName(event runnerv1.RunEvent) (string, bool) {
 	return "step", true
 }
 
-func (s *Store) StartedSteps(ctx context.Context, runID string) ([]string, error) {
-	bodies, err := s.pool.ListStepEvents(ctx, runID)
-	if err != nil {
-		return nil, err
-	}
-	var steps []string
-	for _, body := range bodies {
-		var event runnerv1.RunEvent
-		if json.Unmarshal([]byte(body), &event) != nil {
-			continue
-		}
-		if name, ok := EventStepName(event); ok {
-			steps = append(steps, name)
-		}
-	}
-	return steps, nil
-}
-
 func (s *Store) StepAt(ctx context.Context, runID string, atSeq int64) (string, error) {
 	if atSeq <= 0 {
 		return "", nil
