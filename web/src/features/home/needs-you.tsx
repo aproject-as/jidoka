@@ -1,4 +1,5 @@
 import type { ChangeEvent } from "react";
+import type { Timestamp } from "@bufbuild/protobuf/wkt";
 import { Check, GitPullRequest, LoaderCircle, X } from "lucide-react";
 import { Badge, StatusBadge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -26,7 +27,9 @@ import { checkLink } from "./check-link";
 import type { NeedsYouRow } from "./home";
 import { HomeSection, JobTitle, Meta, Rows, RowsSkeleton, StateWord } from "./section";
 
-function GateRow({ job, now, paused }: { job: Job; now: number; paused: boolean }) {
+type JobRowProps = { job: Job; since?: Timestamp; now: number };
+
+function GateRow({ job, since, now, paused }: JobRowProps & { paused: boolean }) {
   const gate = job.gate;
   const runId = gate?.runId ?? "";
   const { reason, setReason, decide, busy, error } = useGateDecision(job.id, runId, paused);
@@ -41,7 +44,7 @@ function GateRow({ job, now, paused }: { job: Job; now: number; paused: boolean 
     <StatusIcon state="attention" className="mt-0.5" />
     <div {...row} role="group" aria-labelledby={titleId} className={cn("flex min-w-0 flex-1 flex-col gap-2", focusRing)}>
       <div className="flex min-w-0 flex-col gap-1">
-        <JobTitle job={job} id={titleId} at={gate?.waitingSince ?? job.updatedAt} now={now} />
+        <JobTitle job={job} id={titleId} at={since} now={now} />
         <Meta>{[<StateWord key="state" state="attention">Needs approval</StateWord>, job.repository, job.pipeline, job.createdBy && `by ${job.createdBy}`]}</Meta>
       </div>
       {(gate?.step || gate?.message) && <p className="max-w-(--size-prose) text-sm text-pretty text-text-primary">
@@ -77,7 +80,7 @@ function HoldRisk({ job }: { job: Job }) {
   return <Badge data-risk={risk.level}>{risk.label} risk</Badge>;
 }
 
-function HoldRow({ job, now }: { job: Job; now: number }) {
+function HoldRow({ job, since, now }: JobRowProps) {
   const pullRequest = job.pullRequest;
   const reason = job.mergeGate?.reason.trim();
   const merges = mergesFromTsune(job);
@@ -85,7 +88,7 @@ function HoldRow({ job, now }: { job: Job; now: number }) {
     <StatusIcon state="attention" className="mt-0.5" />
     <div className="flex min-w-0 flex-1 flex-col gap-2">
       <div className="flex min-w-0 flex-col gap-1">
-        <JobTitle job={job} at={pullRequest?.stateChangedAt ?? job.updatedAt} now={now} />
+        <JobTitle job={job} at={since} now={now} />
         <Meta>{[<StateWord key="state" state="attention">Needs review</StateWord>, job.repository, job.pipeline, <HoldRisk key="risk" job={job} />]}</Meta>
       </div>
       <p className="max-w-(--size-prose) text-sm text-pretty text-text-primary">
@@ -105,14 +108,14 @@ function HoldRow({ job, now }: { job: Job; now: number }) {
   </div>;
 }
 
-function PushRow({ job, now }: { job: Job; now: number }) {
+function PushRow({ job, since, now }: JobRowProps) {
   const push = job.heldPush;
   if (!push) return null;
   return <div role="listitem" data-inbox-push={job.id} className="flex gap-3 px-4 py-3">
     <StatusIcon state="attention" className="mt-0.5" />
     <div className="flex min-w-0 flex-1 flex-col gap-2">
       <div className="flex min-w-0 flex-col gap-1">
-        <JobTitle job={job} at={job.updatedAt} now={now} />
+        <JobTitle job={job} at={since} now={now} />
         <Meta>{[<StateWord key="state" state="attention">Push held</StateWord>, job.repository, job.pipeline, job.createdBy && `by ${job.createdBy}`]}</Meta>
       </div>
       <Findings push={push} className="text-sm" />
@@ -121,14 +124,14 @@ function PushRow({ job, now }: { job: Job; now: number }) {
   </div>;
 }
 
-function BudgetRow({ job, now }: { job: Job; now: number }) {
+function BudgetRow({ job, since, now }: JobRowProps) {
   const over = job.overBudget;
   if (!over) return null;
   return <div role="listitem" data-inbox-budget={job.id} className="flex gap-3 px-4 py-3">
     <StatusIcon state="attention" className="mt-0.5" />
     <div className="flex min-w-0 flex-1 flex-col gap-2">
       <div className="flex min-w-0 flex-col gap-1">
-        <JobTitle job={job} at={job.updatedAt} now={now} />
+        <JobTitle job={job} at={since} now={now} />
         <Meta>{[<StateWord key="state" state="attention">Over budget</StateWord>, job.repository, job.pipeline, job.createdBy && `by ${job.createdBy}`]}</Meta>
       </div>
       <p className="max-w-(--size-prose) text-sm text-pretty text-text-primary">{overBudgetLine(over)}</p>
@@ -178,10 +181,10 @@ function SetupRow({ check }: { check: SetupCheck }) {
 function Row({ row, now, paused }: { row: NeedsYouRow; now: number; paused: boolean }) {
   if (row.kind === "setup") return <SetupRow check={row.check} />;
   if (row.kind === "failed") return <FailedRow row={row} now={now} />;
-  if (row.kind === "gate") return <GateRow job={row.job} now={now} paused={paused} />;
-  if (row.kind === "push") return <PushRow job={row.job} now={now} />;
-  if (row.kind === "budget") return <BudgetRow job={row.job} now={now} />;
-  return <HoldRow job={row.job} now={now} />;
+  if (row.kind === "gate") return <GateRow job={row.job} since={row.since} now={now} paused={paused} />;
+  if (row.kind === "push") return <PushRow job={row.job} since={row.since} now={now} />;
+  if (row.kind === "budget") return <BudgetRow job={row.job} since={row.since} now={now} />;
+  return <HoldRow job={row.job} since={row.since} now={now} />;
 }
 
 function Empty({ role }: { role?: UserRole }) {

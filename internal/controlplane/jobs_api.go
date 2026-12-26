@@ -435,6 +435,7 @@ func anyRunning(history []record.Run) bool {
 }
 
 func (v jobViews) jobMessage(record record.Job, state tsunev1.JobState, runsOn []string, members map[string]string) *tsunev1.Job {
+	waitsForChecks := engine.WaitsForChecks(record)
 	job := &tsunev1.Job{
 		Id:         record.ID,
 		Title:      record.Title,
@@ -453,8 +454,9 @@ func (v jobViews) jobMessage(record record.Job, state tsunev1.JobState, runsOn [
 		ParentId:   record.ParentJobID,
 		ForkedFrom: record.ForkOf,
 		ServerId:   v.serverID,
-		Group:      jobGroups.value(jobs.GroupOf(record.State, engine.WaitsForChecks(record)), tsunev1.JobGroup_JOB_GROUP_UNSPECIFIED),
+		Group:      jobGroups.value(jobs.GroupOf(record.State, waitsForChecks), tsunev1.JobGroup_JOB_GROUP_UNSPECIFIED),
 	}
+	job.WaitingSince = timestampPointer(record.WaitsSince(waitsForChecks))
 	if gate := record.Gate; gate != nil {
 		job.Gate = &tsunev1.Gate{
 			RunId:        gate.Run,

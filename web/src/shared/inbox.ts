@@ -26,22 +26,24 @@ function byAutomation(job: Job): boolean {
   return job.source === "schedule" || job.source === "trigger";
 }
 
+const since = (job: Job) => job.waitingSince ?? job.updatedAt;
+
 export function inboxItems(list: Job[] = [], { me, role }: { me?: Me; role?: UserRole } = {}): InboxItem[] {
   const handle = viewerHandle(me);
   const decides = canDecideGates(role);
   const asks = decides ? list.filter(job => groupOf(job) === "needs_person") : [];
-  const gates: InboxItem[] = asks.filter(job => job.state === JobState.WAITING).map(job => ({ kind: "gate", job, since: job.gate?.waitingSince ?? job.updatedAt }));
-  const holds: InboxItem[] = asks.filter(job => job.state === JobState.PR_READY).map(job => ({ kind: "hold", job, since: job.pullRequest?.stateChangedAt ?? job.updatedAt }));
+  const gates: InboxItem[] = asks.filter(job => job.state === JobState.WAITING).map(job => ({ kind: "gate", job, since: since(job) }));
+  const holds: InboxItem[] = asks.filter(job => job.state === JobState.PR_READY).map(job => ({ kind: "hold", job, since: since(job) }));
   const failures = list.filter(job => job.state === JobState.FAILED);
   const pushes: InboxItem[] = decides
-    ? failures.filter(job => job.heldPush).map(job => ({ kind: "push", job, since: job.updatedAt }))
+    ? failures.filter(job => job.heldPush).map(job => ({ kind: "push", job, since: since(job) }))
     : [];
   const overBudget = (job: Job) => decides && !job.heldPush && job.overBudget !== undefined && (byAutomation(job) || (Boolean(handle) && job.createdBy === handle));
-  const budgets: InboxItem[] = failures.filter(overBudget).map(job => ({ kind: "budget", job, since: job.updatedAt }));
+  const budgets: InboxItem[] = failures.filter(overBudget).map(job => ({ kind: "budget", job, since: since(job) }));
   const failed: InboxItem[] = handle
     ? failures
       .filter(job => job.createdBy === handle && !(decides && job.heldPush) && !overBudget(job))
-      .map(job => ({ kind: "failed", job, since: job.updatedAt }))
+      .map(job => ({ kind: "failed", job, since: since(job) }))
     : [];
   const at = (item: InboxItem) => timestampMillis(item.since) || 0;
   const oldestFirst = (a: InboxItem, b: InboxItem) => at(a) - at(b);

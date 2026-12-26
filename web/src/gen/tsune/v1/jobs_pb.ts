@@ -1442,7 +1442,11 @@ export type Job = Message<"tsune.v1.Job"> & {
 
   /**
    * waiting_since is when the job started to wait for a person, or when it
-   * failed. It is unset for a job in any other group.
+   * failed. At a gate it is Gate.waiting_since. For a pull request it is
+   * PullRequest.state_changed_at, when the pull request became ready, also if
+   * Tsune waited for its checks after that. For a failed job, and where that
+   * time is not known, it is updated_at. It is unset for a job in any other
+   * group.
    *
    * @generated from field: google.protobuf.Timestamp waiting_since = 30;
    */

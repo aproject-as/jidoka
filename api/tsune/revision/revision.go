@@ -22,6 +22,7 @@ var changes = [...]string{
 	8:  "ListJobs has a view for the inbox.",
 	9:  "The change at a gate has the parents of a merge, where the work starts, and whether there is a repository.",
 	10: "GetJob says how far the job is in the steps of its pipeline.",
+	11: "Each job says since when it waits for a person, or when it failed.",
 }
 
 const (
