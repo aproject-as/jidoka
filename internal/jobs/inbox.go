@@ -35,6 +35,12 @@ func CompareInInbox(one, other Job) int {
 
 func (j Job) inFailed() bool { return GroupOf(j.State, false) == GroupFailed }
 
+// WaitsSince is when the job started to wait for a person, or when it failed. It is nil for a job in
+// any other group.
+func (j Job) WaitsSince(waitsForChecks bool) *time.Time {
+	return nil
+}
+
 func (j Job) waitsSince() time.Time {
 	if j.State == Waiting && j.Gate != nil && j.Gate.WaitingSince != nil {
 		return *j.Gate.WaitingSince

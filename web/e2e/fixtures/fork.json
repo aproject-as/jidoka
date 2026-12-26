@@ -21,6 +21,7 @@
           "createdBy": "mlindqvist",
           "createdAt": "2026-06-01T10:02:11Z",
           "updatedAt": "2026-06-01T10:14:02Z",
+          "waitingSince": "2026-06-01T10:13:40Z",
           "options": {
             "harness": "codex",
             "model": "gpt-5"
@@ -123,6 +124,7 @@
               "createdBy": "mlindqvist",
               "createdAt": "2026-06-01T09:10:01Z",
               "updatedAt": "2026-06-01T09:32:41Z",
+              "waitingSince": "2026-06-01T09:31:12Z",
               "options": {
                 "harness": "claude",
                 "model": "opus",
@@ -167,6 +169,7 @@
               "createdBy": "mlindqvist",
               "createdAt": "2026-06-01T10:02:11Z",
               "updatedAt": "2026-06-01T10:14:02Z",
+              "waitingSince": "2026-06-01T10:13:40Z",
               "options": {
                 "harness": "codex",
                 "model": "gpt-5"
@@ -215,6 +218,7 @@
           "createdBy": "mlindqvist",
           "createdAt": "2026-06-01T09:10:01Z",
           "updatedAt": "2026-06-01T09:32:41Z",
+          "waitingSince": "2026-06-01T09:31:12Z",
           "options": {
             "harness": "claude",
             "model": "opus",
@@ -317,6 +321,7 @@
               "createdBy": "mlindqvist",
               "createdAt": "2026-06-01T09:10:01Z",
               "updatedAt": "2026-06-01T09:32:41Z",
+              "waitingSince": "2026-06-01T09:31:12Z",
               "options": {
                 "harness": "claude",
                 "model": "opus",

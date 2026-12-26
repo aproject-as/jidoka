@@ -22,6 +22,7 @@
           "createdBy": "mlindqvist",
           "createdAt": "2026-06-01T10:40:01Z",
           "updatedAt": "2026-06-01T10:52:41Z",
+          "waitingSince": "2026-06-01T10:52:41Z",
           "gate": {
             "runId": "run_plan_gate_1",
             "step": "approve",

@@ -66,3 +66,78 @@ func TestTheInboxStartsWithTheLongestWaitAndEndsWithTheOldestFailure(t *testing.
 		}
 	}
 }
+
+func TestAJobWaitsSinceItStoppedForAPersonOrFailed(t *testing.T) {
+	stopped, changed := at(now.Add(-5*time.Hour)), now.Add(-time.Hour)
+	for name, test := range map[string]struct {
+		job            Job
+		waitsForChecks bool
+		want           *time.Time
+	}{
+		"at a gate":                                {Job{State: Waiting, Gate: &Gate{WaitingSince: stopped}}, false, stopped},
+		"at a gate with no time":                   {Job{State: Waiting, Gate: &Gate{Step: "approve"}}, false, &changed},
+		"waiting with no gate":                     {Job{State: Waiting}, false, &changed},
+		"at a gate with an older pull request":     {Job{State: Waiting, Gate: &Gate{WaitingSince: stopped}, PRStateAt: at(t0)}, false, stopped},
+		"a ready pull request":                     {Job{State: PRReady, PRStateAt: stopped}, false, stopped},
+		"a ready pull request with no time":        {Job{State: PRReady}, false, &changed},
+		"a ready pull request after a gate":        {Job{State: PRReady, PRStateAt: stopped, Gate: &Gate{Decision: Approved, WaitingSince: at(t0)}}, false, stopped},
+		"a pull request that waits for its checks": {Job{State: PRReady, PRStateAt: stopped}, true, nil},
+		"failed":                     {Job{State: Failed}, false, &changed},
+		"failed with a pull request": {Job{State: Failed, PRStateAt: stopped}, false, &changed},
+		"failed after a gate":        {Job{State: Failed, Gate: &Gate{Decision: Approved, WaitingSince: stopped}}, false, &changed},
+		"a held push":                {Job{State: Failed, PushHeld: &PushHeld{Step: "publish"}}, false, &changed},
+		"over its budget":            {Job{State: Failed, OverBudget: &runnerv1.OverBudget{}}, false, &changed},
+		"working":                    {Job{State: Working}, false, nil},
+		"working after a gate":       {Job{State: Working, Gate: &Gate{Decision: Approved, WaitingSince: stopped}}, false, nil},
+		"done":                       {Job{State: Done, PRStateAt: stopped}, false, nil},
+		"cancelled":                  {Job{State: Cancelled, Gate: &Gate{Decision: Denied, WaitingSince: stopped}}, false, nil},
+	} {
+		t.Run(name, func(t *testing.T) {
+			test.job.UpdatedAt = changed
+			got := test.job.WaitsSince(test.waitsForChecks)
+			if (got == nil) != (test.want == nil) || got != nil && !got.Equal(*test.want) {
+				t.Errorf("the job waits since %v, want %v", got, test.want)
+			}
+		})
+	}
+}
+
+func TestOnlyAJobThatNeedsAPersonOrFailedWaits(t *testing.T) {
+	for _, state := range States {
+		for _, waits := range []bool{false, true} {
+			group := GroupOf(state, waits)
+			want := group == GroupNeedsPerson || group == GroupFailed
+			if got := (Job{State: state, UpdatedAt: now}).WaitsSince(waits); (got != nil) != want {
+				t.Errorf("a job that is %s, waits for checks = %v: it waits since %v, want a time = %v", state, waits, got, want)
+			}
+		}
+	}
+}
+
+func TestTheInboxIsInTheOrderOfTheTimeThatEachJobWaitsSince(t *testing.T) {
+	var needPerson, failed []Job
+	for i := range 6 {
+		early, late := at(t0.Add(time.Duration(i)*time.Hour)), t0.Add(time.Duration(12-i)*time.Hour)
+		needPerson = append(needPerson,
+			Job{State: Waiting, UpdatedAt: late, Gate: &Gate{WaitingSince: early}},
+			Job{State: PRReady, UpdatedAt: late, PRStateAt: early},
+			Job{State: Waiting, UpdatedAt: *early},
+			Job{State: PRReady, UpdatedAt: *early})
+		failed = append(failed, Job{State: Failed, UpdatedAt: late, PRStateAt: early})
+	}
+	check := func(group []Job, order int) {
+		for _, one := range group {
+			for _, other := range group {
+				since, otherSince := one.WaitsSince(false), other.WaitsSince(false)
+				if since == nil || otherSince == nil {
+					t.Fatalf("a job that is %s waits since %v and one that is %s since %v, want both times", one.State, since, other.State, otherSince)
+				}
+				if got, want := CompareInInbox(one, other), order*since.Compare(*otherSince); got != want {
+					t.Errorf("CompareInInbox of a job that is %s and waits since %v, and one that is %s and waits since %v = %d, want %d", one.State, since, other.State, otherSince, got, want)
+				}
+			}
+		}
+	}
+	check(needPerson, 1)
+	check(failed, -1)
+}
