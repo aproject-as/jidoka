@@ -22,10 +22,12 @@ unit internal/platform/termtext
 unit internal/runnerconfig
 unit internal/runs
 unit internal/strictyaml
+unit internal/terminaltest
 unit internal/tools/prose
 unit internal/tools/sqlcshare
 unit internal/traces
 unit internal/triggers
+unit internal/tui
 
 contract api/runner/sdk
 contract api/runner/sdk/example
