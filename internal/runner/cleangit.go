@@ -56,13 +56,15 @@ func openCleanGit(ctx context.Context, git workspaceGit, remote gateOrigin, keep
 		clean.hash = sha256.New
 	}
 	clean.emptyTree = clean.id("tree", "")
-	if clean.directory, err = os.MkdirTemp(git.tempDir(), "tsune-checkpoint-*"); err != nil {
+	directory, err := os.MkdirTemp(git.tempDir(), "tsune-checkpoint-*")
+	if err != nil {
 		return cleanGit{}, nil, err
 	}
-	remove = func() { _ = os.RemoveAll(clean.directory) }
+	clean.directory = directory
+	discard := func() { _ = os.RemoveAll(directory) }
 	defer func() {
 		if err != nil {
-			remove()
+			discard()
 		}
 	}()
 	// Git writes there as the steps' user.
@@ -90,7 +92,7 @@ func openCleanGit(ctx context.Context, git workspaceGit, remote gateOrigin, keep
 	} else {
 		clean.workspaceGit = clean.withEnv("GIT_ALTERNATE_OBJECT_DIRECTORIES=" + strconv.Quote(objects))
 	}
-	return clean, remove, nil
+	return clean, discard, nil
 }
 
 // deepen gets the history that a shallow clone left out, and the workspace stays
