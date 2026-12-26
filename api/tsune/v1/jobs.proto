@@ -287,7 +287,8 @@ enum StepState {
   // STEP_STATE_UNSPECIFIED means the runner recorded no state for the step, as
   // with a run from before states were recorded.
   STEP_STATE_UNSPECIFIED = 0;
-  // STEP_STATE_PENDING means the step did not start and the run is not over.
+  // STEP_STATE_PENDING means the step did not start, or a later run does it
+  // again, and the job is not over.
   STEP_STATE_PENDING = 1;
   STEP_STATE_RUNNING = 2;
   STEP_STATE_SUCCEEDED = 3;
@@ -304,13 +305,14 @@ enum StepState {
   // STEP_STATE_TIMED_OUT means the step ran out of time, or nobody decided its
   // gate in time.
   STEP_STATE_TIMED_OUT = 9;
-  // STEP_STATE_CANCELLED means the step ended because the run was cancelled.
+  // STEP_STATE_CANCELLED means the step ended because the run was cancelled, or
+  // the job was cancelled before anyone decided the gate step.
   STEP_STATE_CANCELLED = 10;
   // STEP_STATE_HELD means the step passed but its result waits for a person,
   // such as a merge step whose pull request is held for review.
   STEP_STATE_HELD = 11;
   // STEP_STATE_UNKNOWN means the control plane has no record of what the step
-  // did, such as a step of a run from before steps were recorded.
+  // did. An example is a step that started in a run whose runner was lost.
   STEP_STATE_UNKNOWN = 12;
 }
 
@@ -637,6 +639,34 @@ message GetJobResponse {
   // start_commit is the commit that a fork of this job starts from. It is empty
   // while the job cannot be forked.
   string start_commit = 14;
+  // progress says how far the job is in the steps of its pipeline, in order,
+  // also while a run works. It joins what the job's runs did since the job
+  // started from its first step. When a run had a step that the pipeline no
+  // longer has, the steps that the runs reported come first. While a run is
+  // queued or works, the other steps of the pipeline follow.
+  repeated StepProgress progress = 15;
+}
+
+message StepProgress {
+  // name is the step's name in the pipeline.
+  string name = 1;
+  // state says where the step is. At most one step of a job has
+  // STEP_STATE_RUNNING, and it is the step that works now.
+  StepState state = 2;
+  // started_at is when the step started, by the clock of its runner. It is
+  // unset for a gate, and for a step that did not start. It is also unset for a
+  // step that a run passed, until that run reports its results.
+  google.protobuf.Timestamp started_at = 3;
+  // duration is how long the step took. It is unset until the run of the step
+  // ends, and when no time was recorded.
+  google.protobuf.Duration duration = 4;
+  // error says why the step failed. It is empty when it did not.
+  string error = 5;
+  // run_id is the run that the state comes from. Give it to ListRunEvents or
+  // GetRunOutput to read the step's output. A gate has the run that stopped at
+  // it, also after an approval or a denial. It is empty for a step that is
+  // pending or skipped, such as a gate that a person sent back.
+  string run_id = 6;
 }
 
 // ComparedJob is one of the jobs that tried the same work, with what tells their

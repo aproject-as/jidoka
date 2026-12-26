@@ -12,15 +12,16 @@ type Side struct {
 
 // The key is the revision, so two pull requests that take the same one do not merge or do not compile.
 var changes = [...]string{
-	1: "The server reports its API revision.",
-	2: "GetMe and each job name the server.",
-	3: "The API no longer lists factory files that are out of date.",
-	4: "Each job names its group.",
-	5: "TOKEN_ROLE_ANY is gone.",
-	6: "A gate names its run, and approve and deny can name the run that the person read.",
-	7: "ListJobs finds jobs by the start of the ID.",
-	8: "ListJobs has a view for the inbox.",
-	9: "The change at a gate has the parents of a merge, where the work starts, and whether there is a repository.",
+	1:  "The server reports its API revision.",
+	2:  "GetMe and each job name the server.",
+	3:  "The API no longer lists factory files that are out of date.",
+	4:  "Each job names its group.",
+	5:  "TOKEN_ROLE_ANY is gone.",
+	6:  "A gate names its run, and approve and deny can name the run that the person read.",
+	7:  "ListJobs finds jobs by the start of the ID.",
+	8:  "ListJobs has a view for the inbox.",
+	9:  "The change at a gate has the parents of a merge, where the work starts, and whether there is a repository.",
+	10: "GetJob says how far the job is in the steps of its pipeline.",
 }
 
 const (

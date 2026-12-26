@@ -2,6 +2,7 @@ package engine
 
 import (
 	"slices"
+	"time"
 
 	runnerv1 "github.com/LeonBerner/tsune/api/runner/v1"
 	"github.com/LeonBerner/tsune/internal/jobs"
@@ -14,6 +15,14 @@ type StepState struct {
 	State          string
 	DurationMillis int64
 	Error          string
+	StartedAt      time.Time
+	RunID          string
+}
+
+// StepsOf reads last, the progress of the job's last run, only while that run has no results.
+// Each of the decisions has the ID of the run that stopped at the gate.
+func StepsOf(pipeline []string, job record.Job, history []record.Run, last record.Progress, decisions map[string]jobs.GateDecision) []StepState {
+	return nil
 }
 
 // StepStates says how far a job is in the steps of its pipeline. Started has the
