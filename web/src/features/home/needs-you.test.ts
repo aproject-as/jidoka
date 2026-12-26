@@ -277,3 +277,25 @@ test("Run again on a job over budget sends the raised budget", async () => {
   await click(buttonNamed("Run again", dialog));
   expect(api.calls(JobService.method.rerunJob).map(call => call.wire)).toStrictEqual([{ jobId: "j_1", fromStep: "implement", budget: { tokens: "4000000", usd: 12.5 } }]);
 });
+
+test("each row of Home shows since when its job waits, and the last change when the server gives no time", async () => {
+  mockApi().on(JobService.method.listJobs, () => listJobs());
+  const rows = {
+    gate: { state: JobState.WAITING, gate: { step: "approve", waitingSince: "2026-06-01T01:00:00Z" } },
+    hold: { state: JobState.PR_READY, pullRequest: { number: 7, stateChangedAt: "2026-06-01T01:00:00Z" } },
+    push: { state: JobState.FAILED, heldPush: { step: "publish", findings: ["changes protected path go.mod"] } },
+    budget: { state: JobState.FAILED, overBudget: fields },
+    failed: { state: JobState.FAILED },
+  } satisfies Record<string, Parameters<typeof job>[0]>;
+  const shown = async (times: { waitingSince?: string }) => {
+    const jobs = Object.entries(rows).map(([kind, init]) => job({ id: `j_${kind}`, createdBy: "maya", updatedAt: "2026-06-01T11:00:00Z", ...times, ...init }));
+    await render(React.createElement(HomePage, {
+      inbox: { items: inboxItems(jobs, { me, role: UserRole.ADMIN }), loaded: true, error: "", retrying: false },
+      fleet: { runners: [], loaded: true, error: "" },
+    }));
+    return Object.keys(rows).map(kind => [kind, Date.parse(query(`[data-inbox-${kind}="j_${kind}"] time`).getAttribute("datetime") ?? "")]);
+  };
+  const all = (time: string) => Object.keys(rows).map(kind => [kind, Date.parse(time)]);
+  expect(await shown({ waitingSince: "2026-06-01T06:00:00Z" })).toStrictEqual(all("2026-06-01T06:00:00Z"));
+  expect(await shown({})).toStrictEqual(all("2026-06-01T11:00:00Z"));
+});

@@ -106,6 +106,7 @@ curl -sS -G "$TSUNE_URL/api/tsune.v1.JobService/ListJobs" \
       "createdBy": "trigger",
       "createdAt": "2026-11-22T15:00:00Z",
       "updatedAt": "2026-11-22T15:02:00Z",
+      "waitingSince": "2026-11-22T15:02:00Z",
       "gate": {
         "runId": "run_4a7d1ed414474e40",
         "step": "approve-production",
@@ -790,7 +791,8 @@ Every route needs `Authorization: Bearer <token>` or the sign-in cookie, except 
 
 The view `JOB_LIST_VIEW_INBOX` has each job in `JOB_GROUP_NEEDS_PERSON`, and each job that failed in the last
 7 days. The 7 days start at the last change of the job. The jobs that need a person come first, and the
-one that waits longest is on top. After them come the failed jobs, the newest failure first.
+one that waits longest is on top. After them come the failed jobs, the newest failure first. Both orders
+use [`waitingSince`](#job-groups).
 
 - The answer has the failures of everybody in the repositories that you can read. The web app shows a failure only to the person that it waits on.
 - `total` is the size of the inbox, and `hasMore` says that more jobs follow the page.
@@ -825,6 +827,15 @@ one that waits longest is on top. After them come the failed jobs, the newest fa
 A failed job can still wait for a decision of a person. `heldPush` says that a person has to allow its
 push, and `overBudget` says that a run went over its budget. A job of an eval with a pull request stays
 in `JOB_GROUP_NEEDS_PERSON`, although Tsune does not merge it.
+
+`waitingSince` says since when a job in `JOB_GROUP_NEEDS_PERSON` waits, or when a job in `JOB_GROUP_FAILED`
+failed. A job in another group has none.
+
+- At a gate, it is the time when the job stopped there.
+- For a pull request, it is `pullRequest.stateChangedAt`, the time when the pull request became ready. If
+  Tsune waited for its checks first and then left it to a person, that wait counts too.
+- For a failed job, it is the last change of the job. That is the failure, unless something changed the
+  job later, such as a pull request that someone closed.
 
 `counts.needsPerson` of `ListJobs` is the number of jobs in `JOB_GROUP_NEEDS_PERSON`. It ignores the
 filter by `states`, as each count does.

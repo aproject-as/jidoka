@@ -3054,6 +3054,7 @@
             "createdBy": "deploy-bot",
             "createdAt": "2026-06-01T11:09:27Z",
             "updatedAt": "2026-06-01T11:21:26.800Z",
+            "waitingSince": "2026-06-01T11:21:26.800Z",
             "gate": {
               "runId": "run_gate_1",
               "step": "approve-migration",
@@ -3075,6 +3076,7 @@
             "createdBy": "priya@acme.dev",
             "createdAt": "2026-06-01T10:31:09Z",
             "updatedAt": "2026-06-01T10:58:20Z",
+            "waitingSince": "2026-06-01T10:55:09Z",
             "pullRequest": {
               "number": 1287,
               "state": "PULL_REQUEST_STATE_OPEN",
@@ -3098,7 +3100,8 @@
             "source": "web",
             "createdBy": "mlindqvist",
             "createdAt": "2026-06-01T10:12:41Z",
-            "updatedAt": "2026-06-01T10:12:50Z"
+            "updatedAt": "2026-06-01T10:12:50Z",
+            "waitingSince": "2026-06-01T10:12:50Z"
           },
           {
             "id": "j_done",
@@ -3157,7 +3160,8 @@
             "source": "schedule",
             "createdBy": "schedule",
             "createdAt": "2026-06-01T02:30:01Z",
-            "updatedAt": "2026-06-01T02:41:24Z"
+            "updatedAt": "2026-06-01T02:41:24Z",
+            "waitingSince": "2026-06-01T02:41:24Z"
           },
           {
             "id": "j_retried",
@@ -3254,6 +3258,7 @@
             "createdBy": "priya@acme.dev",
             "createdAt": "2026-06-01T10:31:09Z",
             "updatedAt": "2026-06-01T10:58:20Z",
+            "waitingSince": "2026-06-01T10:55:09Z",
             "pullRequest": {
               "number": 1287,
               "state": "PULL_REQUEST_STATE_OPEN",
@@ -3277,6 +3282,7 @@
             "createdBy": "deploy-bot",
             "createdAt": "2026-06-01T11:09:27Z",
             "updatedAt": "2026-06-01T11:21:26.800Z",
+            "waitingSince": "2026-06-01T11:21:26.800Z",
             "gate": {
               "runId": "run_gate_1",
               "step": "approve-migration",
@@ -3347,7 +3353,8 @@
             "source": "web",
             "createdBy": "mlindqvist",
             "createdAt": "2026-06-01T10:12:41Z",
-            "updatedAt": "2026-06-01T10:12:50Z"
+            "updatedAt": "2026-06-01T10:12:50Z",
+            "waitingSince": "2026-06-01T10:12:50Z"
           },
           {
             "id": "j_done",
@@ -3406,7 +3413,8 @@
             "source": "schedule",
             "createdBy": "schedule",
             "createdAt": "2026-06-01T02:30:01Z",
-            "updatedAt": "2026-06-01T02:41:24Z"
+            "updatedAt": "2026-06-01T02:41:24Z",
+            "waitingSince": "2026-06-01T02:41:24Z"
           },
           {
             "id": "j_retried",
@@ -3554,6 +3562,7 @@
             "createdBy": "deploy-bot",
             "createdAt": "2026-06-01T11:09:27Z",
             "updatedAt": "2026-06-01T11:21:26.800Z",
+            "waitingSince": "2026-06-01T11:21:26.800Z",
             "gate": {
               "runId": "run_gate_1",
               "step": "approve-migration",
@@ -3575,6 +3584,7 @@
             "createdBy": "priya@acme.dev",
             "createdAt": "2026-06-01T10:31:09Z",
             "updatedAt": "2026-06-01T10:58:20Z",
+            "waitingSince": "2026-06-01T10:55:09Z",
             "pullRequest": {
               "number": 1287,
               "state": "PULL_REQUEST_STATE_OPEN",
@@ -3598,7 +3608,8 @@
             "source": "web",
             "createdBy": "mlindqvist",
             "createdAt": "2026-06-01T10:12:41Z",
-            "updatedAt": "2026-06-01T10:12:50Z"
+            "updatedAt": "2026-06-01T10:12:50Z",
+            "waitingSince": "2026-06-01T10:12:50Z"
           },
           {
             "id": "j_done",
@@ -3657,7 +3668,8 @@
             "source": "schedule",
             "createdBy": "schedule",
             "createdAt": "2026-06-01T02:30:01Z",
-            "updatedAt": "2026-06-01T02:41:24Z"
+            "updatedAt": "2026-06-01T02:41:24Z",
+            "waitingSince": "2026-06-01T02:41:24Z"
           },
           {
             "id": "j_retried",
@@ -3828,6 +3840,7 @@
             "createdBy": "priya@acme.dev",
             "createdAt": "2026-06-01T10:31:09Z",
             "updatedAt": "2026-06-01T10:58:20Z",
+            "waitingSince": "2026-06-01T10:55:09Z",
             "pullRequest": {
               "number": 1287,
               "state": "PULL_REQUEST_STATE_OPEN",
@@ -4022,6 +4035,7 @@
             "createdBy": "priya@acme.dev",
             "createdAt": "2026-06-01T10:31:09Z",
             "updatedAt": "2026-06-01T10:58:20Z",
+            "waitingSince": "2026-06-01T10:55:09Z",
             "pullRequest": {
               "number": 1287,
               "state": "PULL_REQUEST_STATE_OPEN",
@@ -4163,7 +4177,8 @@
             "source": "web",
             "createdBy": "mlindqvist",
             "createdAt": "2026-06-01T10:12:41Z",
-            "updatedAt": "2026-06-01T10:12:50Z"
+            "updatedAt": "2026-06-01T10:12:50Z",
+            "waitingSince": "2026-06-01T10:12:50Z"
           },
           {
             "id": "j_long_output",
@@ -4175,7 +4190,8 @@
             "source": "schedule",
             "createdBy": "schedule",
             "createdAt": "2026-06-01T02:30:01Z",
-            "updatedAt": "2026-06-01T02:41:24Z"
+            "updatedAt": "2026-06-01T02:41:24Z",
+            "waitingSince": "2026-06-01T02:41:24Z"
           }
         ],
         "total": 2,
@@ -4213,7 +4229,8 @@
             "source": "web",
             "createdBy": "mlindqvist",
             "createdAt": "2026-06-01T10:12:41Z",
-            "updatedAt": "2026-06-01T10:12:50Z"
+            "updatedAt": "2026-06-01T10:12:50Z",
+            "waitingSince": "2026-06-01T10:12:50Z"
           },
           {
             "id": "j_long_output",
@@ -4225,7 +4242,8 @@
             "source": "schedule",
             "createdBy": "schedule",
             "createdAt": "2026-06-01T02:30:01Z",
-            "updatedAt": "2026-06-01T02:41:24Z"
+            "updatedAt": "2026-06-01T02:41:24Z",
+            "waitingSince": "2026-06-01T02:41:24Z"
           }
         ],
         "total": 2,
@@ -4262,6 +4280,7 @@
             "createdBy": "priya@acme.dev",
             "createdAt": "2026-06-01T10:31:09Z",
             "updatedAt": "2026-06-01T10:58:20Z",
+            "waitingSince": "2026-06-01T10:55:09Z",
             "pullRequest": {
               "number": 1287,
               "state": "PULL_REQUEST_STATE_OPEN",
@@ -4285,6 +4304,7 @@
             "createdBy": "deploy-bot",
             "createdAt": "2026-06-01T11:09:27Z",
             "updatedAt": "2026-06-01T11:21:26.800Z",
+            "waitingSince": "2026-06-01T11:21:26.800Z",
             "gate": {
               "runId": "run_gate_1",
               "step": "approve-migration",
@@ -4380,6 +4400,7 @@
             "createdBy": "deploy-bot",
             "createdAt": "2026-06-01T11:09:27Z",
             "updatedAt": "2026-06-01T11:21:26.800Z",
+            "waitingSince": "2026-06-01T11:21:26.800Z",
             "gate": {
               "runId": "run_gate_1",
               "step": "approve-migration",
@@ -4401,6 +4422,7 @@
             "createdBy": "priya@acme.dev",
             "createdAt": "2026-06-01T10:31:09Z",
             "updatedAt": "2026-06-01T10:58:20Z",
+            "waitingSince": "2026-06-01T10:55:09Z",
             "pullRequest": {
               "number": 1287,
               "state": "PULL_REQUEST_STATE_OPEN",
@@ -4519,6 +4541,7 @@
             "createdBy": "deploy-bot",
             "createdAt": "2026-06-01T11:09:27Z",
             "updatedAt": "2026-06-01T11:21:26.800Z",
+            "waitingSince": "2026-06-01T11:21:26.800Z",
             "gate": {
               "runId": "run_gate_1",
               "step": "approve-migration",
@@ -4572,6 +4595,7 @@
             "createdBy": "deploy-bot",
             "createdAt": "2026-06-01T11:09:27Z",
             "updatedAt": "2026-06-01T11:21:26.800Z",
+            "waitingSince": "2026-06-01T11:21:26.800Z",
             "gate": {
               "runId": "run_gate_1",
               "step": "approve-migration",
@@ -4624,6 +4648,7 @@
             "createdBy": "priya@acme.dev",
             "createdAt": "2026-06-01T10:31:09Z",
             "updatedAt": "2026-06-01T10:58:20Z",
+            "waitingSince": "2026-06-01T10:55:09Z",
             "pullRequest": {
               "number": 1287,
               "state": "PULL_REQUEST_STATE_OPEN",
@@ -4770,6 +4795,7 @@
             "createdBy": "priya@acme.dev",
             "createdAt": "2026-06-01T10:31:09Z",
             "updatedAt": "2026-06-01T10:58:20Z",
+            "waitingSince": "2026-06-01T10:55:09Z",
             "pullRequest": {
               "number": 1287,
               "state": "PULL_REQUEST_STATE_OPEN",
@@ -4859,7 +4885,8 @@
             "source": "schedule",
             "createdBy": "schedule",
             "createdAt": "2026-06-01T02:30:01Z",
-            "updatedAt": "2026-06-01T02:41:24Z"
+            "updatedAt": "2026-06-01T02:41:24Z",
+            "waitingSince": "2026-06-01T02:41:24Z"
           }
         ],
         "total": 2,
@@ -4914,7 +4941,8 @@
             "source": "schedule",
             "createdBy": "schedule",
             "createdAt": "2026-06-01T02:30:01Z",
-            "updatedAt": "2026-06-01T02:41:24Z"
+            "updatedAt": "2026-06-01T02:41:24Z",
+            "waitingSince": "2026-06-01T02:41:24Z"
           }
         ],
         "total": 2,
@@ -4957,7 +4985,8 @@
             "source": "web",
             "createdBy": "mlindqvist",
             "createdAt": "2026-06-01T10:12:41Z",
-            "updatedAt": "2026-06-01T10:12:50Z"
+            "updatedAt": "2026-06-01T10:12:50Z",
+            "waitingSince": "2026-06-01T10:12:50Z"
           },
           {
             "id": "j_done",
@@ -5050,7 +5079,8 @@
             "source": "web",
             "createdBy": "mlindqvist",
             "createdAt": "2026-06-01T10:12:41Z",
-            "updatedAt": "2026-06-01T10:12:50Z"
+            "updatedAt": "2026-06-01T10:12:50Z",
+            "waitingSince": "2026-06-01T10:12:50Z"
           },
           {
             "id": "j_done",
@@ -5512,6 +5542,7 @@
           "createdBy": "deploy-bot",
           "createdAt": "2026-06-01T11:09:27Z",
           "updatedAt": "2026-06-01T11:21:26.800Z",
+          "waitingSince": "2026-06-01T11:21:26.800Z",
           "gate": {
             "runId": "run_gate_1",
             "step": "approve-migration",
@@ -5641,6 +5672,7 @@
           "createdBy": "priya@acme.dev",
           "createdAt": "2026-06-01T10:31:09Z",
           "updatedAt": "2026-06-01T10:58:20Z",
+          "waitingSince": "2026-06-01T10:55:09Z",
           "pullRequest": {
             "number": 1287,
             "state": "PULL_REQUEST_STATE_OPEN",
@@ -6265,7 +6297,8 @@
           "source": "web",
           "createdBy": "mlindqvist",
           "createdAt": "2026-06-01T10:12:41Z",
-          "updatedAt": "2026-06-01T10:12:50Z"
+          "updatedAt": "2026-06-01T10:12:50Z",
+          "waitingSince": "2026-06-01T10:12:50Z"
         },
         "history": [
           {
@@ -6403,7 +6436,8 @@
           "source": "web",
           "createdBy": "mlindqvist",
           "createdAt": "2026-06-01T10:12:41Z",
-          "updatedAt": "2026-06-01T10:12:50Z"
+          "updatedAt": "2026-06-01T10:12:50Z",
+          "waitingSince": "2026-06-01T10:12:50Z"
         },
         "history": [
           {
@@ -7073,7 +7107,8 @@
           "source": "schedule",
           "createdBy": "schedule",
           "createdAt": "2026-06-01T02:30:01Z",
-          "updatedAt": "2026-06-01T02:41:24Z"
+          "updatedAt": "2026-06-01T02:41:24Z",
+          "waitingSince": "2026-06-01T02:41:24Z"
         },
         "history": [
           {
@@ -9678,6 +9713,7 @@
             "createdBy": "priya@acme.dev",
             "createdAt": "2026-06-01T10:31:09Z",
             "updatedAt": "2026-06-01T10:58:20Z",
+            "waitingSince": "2026-06-01T10:55:09Z",
             "pullRequest": {
               "number": 1287,
               "state": "PULL_REQUEST_STATE_OPEN",
@@ -9701,6 +9737,7 @@
             "createdBy": "deploy-bot",
             "createdAt": "2026-06-01T11:09:27Z",
             "updatedAt": "2026-06-01T11:21:26.800Z",
+            "waitingSince": "2026-06-01T11:21:26.800Z",
             "gate": {
               "runId": "run_gate_1",
               "step": "approve-migration",
@@ -9721,7 +9758,8 @@
             "source": "web",
             "createdBy": "mlindqvist",
             "createdAt": "2026-06-01T10:12:41Z",
-            "updatedAt": "2026-06-01T10:12:50Z"
+            "updatedAt": "2026-06-01T10:12:50Z",
+            "waitingSince": "2026-06-01T10:12:50Z"
           },
           {
             "id": "j_long_output",
@@ -9733,7 +9771,8 @@
             "source": "schedule",
             "createdBy": "schedule",
             "createdAt": "2026-06-01T02:30:01Z",
-            "updatedAt": "2026-06-01T02:41:24Z"
+            "updatedAt": "2026-06-01T02:41:24Z",
+            "waitingSince": "2026-06-01T02:41:24Z"
           }
         ],
         "total": 4,
@@ -9764,6 +9803,7 @@
             "createdBy": "priya@acme.dev",
             "createdAt": "2026-06-01T10:31:09Z",
             "updatedAt": "2026-06-01T10:58:20Z",
+            "waitingSince": "2026-06-01T10:55:09Z",
             "pullRequest": {
               "number": 1287,
               "state": "PULL_REQUEST_STATE_OPEN",
@@ -9975,6 +10015,7 @@
           "createdBy": "deploy-bot",
           "createdAt": "2026-06-01T11:09:27Z",
           "updatedAt": "2026-06-01T11:21:26.800Z",
+          "waitingSince": "2026-06-01T11:21:26.800Z",
           "gate": {
             "runId": "run_gate_1",
             "step": "approve-migration",
@@ -10001,6 +10042,7 @@
           "createdBy": "priya@acme.dev",
           "createdAt": "2026-06-01T10:31:09Z",
           "updatedAt": "2026-06-01T10:58:20Z",
+          "waitingSince": "2026-06-01T10:55:09Z",
           "pullRequest": {
             "number": 1287,
             "state": "PULL_REQUEST_STATE_OPEN",
@@ -10037,7 +10079,8 @@
                 "group": "JOB_GROUP_FAILED",
                 "repository": "acme/web",
                 "createdAt": "2026-06-01T02:30:01Z",
-                "updatedAt": "2026-06-01T02:41:24Z"
+                "updatedAt": "2026-06-01T02:41:24Z",
+                "waitingSince": "2026-06-01T02:41:24Z"
               },
               "outcome": "The run ended without a report: step test: exit status 1: 2 failed, 30 passed (2.4m)"
             }

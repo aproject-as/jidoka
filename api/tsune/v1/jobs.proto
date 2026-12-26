@@ -934,6 +934,13 @@ message Job {
   // group is what the job needs next, which follows from its state and from
   // PullRequest.waits_for_checks.
   JobGroup group = 29;
+  // waiting_since is when the job started to wait for a person, or when it
+  // failed. At a gate it is Gate.waiting_since. For a pull request it is
+  // PullRequest.state_changed_at, when the pull request became ready, also if
+  // Tsune waited for its checks after that. For a failed job, and where that
+  // time is not known, it is updated_at. It is unset for a job in any other
+  // group.
+  google.protobuf.Timestamp waiting_since = 30;
 }
 
 // Budget caps what a job may spend, in tokens, in US dollars or both. A unit

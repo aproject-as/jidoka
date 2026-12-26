@@ -25,7 +25,7 @@ async function movedOn(page, { listed } = {}) {
     if (listed && answer.jobs?.some(job => job.id === "j_gate")) answer.jobs = listed(answer.jobs, moved);
     if (!listed && moved) {
       if (pathname.endsWith("/GetGateChange")) return send(200, { ...answer, runId: "run_gate_2" });
-      for (const job of [answer.job, ...(answer.jobs ?? [])]) if (job?.id === "j_gate") Object.assign(job.gate, secondGate);
+      for (const job of [answer.job, ...(answer.jobs ?? [])]) if (job?.id === "j_gate") Object.assign(job, { waitingSince: secondGate.waitingSince, gate: { ...job.gate, ...secondGate } });
     }
     return send(status, answer);
   });
@@ -97,7 +97,7 @@ for (const [viewport, size] of Object.entries(viewports)) {
     }
 
     test("a second click on Home does not decide the gate of the job that moved up", async ({ page }) => {
-      const other = job => ({ ...job, id: "j_other", title: "Backfill the supplier region column before the EU split", gate: { ...job.gate, runId: "run_other_1", waitingSince: "2026-06-01T11:30:00Z" } });
+      const other = job => ({ ...job, id: "j_other", title: "Backfill the supplier region column before the EU split", waitingSince: "2026-06-01T11:30:00Z", gate: { ...job.gate, runId: "run_other_1", waitingSince: "2026-06-01T11:30:00Z" } });
       const listed = (jobs, moved) => jobs.flatMap(job => job.id !== "j_gate" ? [job] : moved ? [other(job)] : [job, other(job)]);
       const decided = await opened(page, "#/home", { listed });
       const point = await middle(page.locator('[data-inbox-gate="j_gate"]').getByRole("button", { name: "Approve" }));

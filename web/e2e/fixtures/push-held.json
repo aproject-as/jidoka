@@ -25,6 +25,7 @@
             "createdBy": "mlindqvist",
             "createdAt": "2026-06-01T10:12:41Z",
             "updatedAt": "2026-06-01T10:31:08Z",
+            "waitingSince": "2026-06-01T10:31:08Z",
             "heldPush": {
               "step": "publish",
               "findings": [
@@ -55,6 +56,7 @@
           "createdBy": "mlindqvist",
           "createdAt": "2026-06-01T10:12:41Z",
           "updatedAt": "2026-06-01T10:31:08Z",
+          "waitingSince": "2026-06-01T10:31:08Z",
           "heldPush": {
             "step": "publish",
             "findings": [

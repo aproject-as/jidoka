@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import { job, JobGroup, JobListView, JobState, me as meMessage, UserRole } from "@/testing/fixtures";
 import { canDecideGates, inboxItems, inboxRequest, viewerHandle } from "./inbox";
 import { create } from "@bufbuild/protobuf";
+import { timestampISO } from "./timestamp";
 import { OverBudgetSchema } from "@/gen/tsune/v1/jobs_pb";
 
 const me = meMessage({ user: { githubLogin: "maya" } });
@@ -82,4 +83,36 @@ test("an automation's job over budget waits on every member and admin, and a per
     expect(kinds(role), String(role)).toStrictEqual([["budget", "j_nightly"], ["budget", "j_linked"], ["budget", "j_mine"]]);
   }
   expect(kinds(UserRole.VIEWER), "a viewer cannot run it again, so it is their failure").toStrictEqual([["failed", "j_mine"]]);
+});
+
+const early = "2026-06-01T06:00:00Z";
+const late = "2026-06-01T11:00:00Z";
+const iso = (time: Parameters<typeof timestampISO>[0]) => timestampISO(time)?.replace(".000Z", "Z");
+
+const kindsThatWait = {
+  gate: { state: JobState.WAITING, gate: { step: "approve", waitingSince: "2026-06-01T01:00:00Z" } },
+  hold: { state: JobState.PR_READY, pullRequest: { number: 7, stateChangedAt: "2026-06-01T01:00:00Z" } },
+  push: { state: JobState.FAILED, heldPush: { step: "publish", findings: ["changes protected path go.mod"] } },
+  budget: { state: JobState.FAILED, overBudget: fields },
+  failed: { state: JobState.FAILED },
+} satisfies Record<string, Parameters<typeof job>[0]>;
+
+const timesShown = (times: { waitingSince?: string }) => Object.values(kindsThatWait).flatMap(init =>
+  inboxItems([job({ id: "j_1", createdBy: "maya", updatedAt: late, ...times, ...init })], { me, role: UserRole.ADMIN }).map(item => [item.kind, iso(item.since)]));
+
+test("each item of the inbox has the time that the server gives", () => {
+  expect(timesShown({ waitingSince: early })).toStrictEqual(Object.keys(kindsThatWait).map(kind => [kind, early]));
+});
+
+test("each item of the inbox has the time of its last change when the server gives no time", () => {
+  expect(timesShown({})).toStrictEqual(Object.keys(kindsThatWait).map(kind => [kind, late]));
+});
+
+test("the inbox orders each kind by the time that the server gives, and not by the last change", () => {
+  for (const [kind, init] of Object.entries(kindsThatWait)) {
+    const older = job({ id: "j_older", createdBy: "maya", updatedAt: late, waitingSince: early, ...init });
+    const newer = job({ id: "j_newer", createdBy: "maya", updatedAt: early, waitingSince: late, ...init });
+    const ids = inboxItems([newer, older], { me, role: UserRole.ADMIN }).map(item => item.job.id);
+    expect(ids, kind).toStrictEqual(kind === "failed" ? ["j_newer", "j_older"] : ["j_older", "j_newer"]);
+  }
 });
