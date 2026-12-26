@@ -15,7 +15,7 @@ import { HomeSection, JobTitle, Meta, Rows, RowsSkeleton, StateWord } from "./se
 const rowFrame = "relative flex gap-3 px-4 py-3 hover:bg-background-hover";
 
 function DoingNow({ job, doing, now }: { job: Job; doing: Doing; now: number }) {
-  if (doing.kind === "checks") return <span className="relative z-10"><PRChip job={job} /></span>;
+  if (doing.kind === "checks" || doing.kind === "closes") return <span className="relative z-10"><PRChip job={job} /></span>;
   if (doing.kind === "waiting") return <span>{doing.reason}</span>;
   return <span className="flex min-w-0 flex-wrap items-center gap-2">
     <Code>{doing.step}</Code>

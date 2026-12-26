@@ -9,6 +9,7 @@ const andonOf: Record<JobStateName, AndonState> = {
   waiting: "attention",
   running: "running",
   waiting_for_ci: "running",
+  closing: "running",
   queued: "queued",
   done: "done",
   cancelled: "cancelled",

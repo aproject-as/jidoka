@@ -12,7 +12,7 @@ func TestTheInboxHasWhatNeedsAPersonAndWhatFailedInTheLastSevenDays(t *testing.T
 	for _, state := range States {
 		for _, waits := range []bool{false, true} {
 			for _, age := range []time.Duration{0, week, week + time.Second, 52 * week} {
-				want := GroupOf(state, waits) == GroupNeedsPerson || state == Failed && age <= week
+				want := Job{State: state}.Group(waits) == GroupNeedsPerson || state == Failed && age <= week
 				job := Job{State: state, UpdatedAt: now.Add(-age)}
 				if got := job.InInbox(waits, now); got != want {
 					t.Errorf("a job that is %s, waits for checks = %v, and changed %s ago: in the inbox = %v, want %v", state, waits, age, got, want)
@@ -109,7 +109,7 @@ func TestAJobWaitsSinceItStoppedForAPersonOrFailed(t *testing.T) {
 func TestOnlyAJobThatNeedsAPersonOrFailedWaits(t *testing.T) {
 	for _, state := range States {
 		for _, waits := range []bool{false, true} {
-			group := GroupOf(state, waits)
+			group := Job{State: state}.Group(waits)
 			want := group == GroupNeedsPerson || group == GroupFailed
 			if got := (Job{State: state, UpdatedAt: now}).WaitsSince(waits); (got != nil) != want {
 				t.Errorf("a job that is %s, waits for checks = %v: it waits since %v, want a time = %v", state, waits, got, want)

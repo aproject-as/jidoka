@@ -80,7 +80,9 @@ type Engine struct {
 	measured measured
 	wake     chan struct{}
 	comments commentReads
-	warm     warmReads
+	// lostEvalPRs has the eval jobs whose pull request Tsune did not find, so that the log says it once.
+	lostEvalPRs sync.Map
+	warm        warmReads
 }
 
 func New(options Options) (*Engine, error) {

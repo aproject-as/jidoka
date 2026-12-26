@@ -37,6 +37,13 @@ test("a job that the server says needs a person is not on the line, because Need
   expect(onTheLine.total).toBe(5);
 });
 
+test("an eval job whose pull request Tsune closes is on the line, before the jobs that wait for a runner", () => {
+  const replay = job({ id: "j_replay", state: JobState.PR_READY, source: "eval", group: JobGroup.WORKING, pullRequest: { number: 9 } });
+  const jobs = homeJobs({ line: [...line, replay], now });
+  expect(jobs.onTheLine.rows.map(item => [item.job.id, item.state]).slice(2, 5)).toStrictEqual([["j_ci", "waiting_for_ci"], ["j_replay", "closing"], ["j_queued_old", "queued"]]);
+  expect(homeSections(jobs).onTheLine.rows[3].doing).toStrictEqual({ kind: "closes", pullRequest: 9 });
+});
+
 test("a job in a state that this web app does not know is not on the line", () => {
   const unknown = job({ id: "j_unknown", state: 99 as JobState, group: JobGroup.WORKING });
   expect(homeJobs({ line: [unknown], now }).onTheLine.total).toBe(0);

@@ -24,8 +24,8 @@ func TestTheGroupOfAJobSaysWhatItNeedsNext(t *testing.T) {
 
 		{"a state of a newer version", false, GroupFailed},
 	} {
-		if got := GroupOf(test.state, test.waitsForChecks); got != test.want {
-			t.Errorf("GroupOf(%q, waits for checks = %v) = %q, want %q", test.state, test.waitsForChecks, got, test.want)
+		if got := (Job{State: test.state}).Group(test.waitsForChecks); got != test.want {
+			t.Errorf("a job that is %s, waits for checks = %v, is in the group %q, want %q", test.state, test.waitsForChecks, got, test.want)
 		}
 	}
 }
@@ -33,7 +33,7 @@ func TestTheGroupOfAJobSaysWhatItNeedsNext(t *testing.T) {
 func TestEachStateHasAGroupAndOnlyAFailedJobIsInFailed(t *testing.T) {
 	for _, state := range States {
 		for _, waits := range []bool{false, true} {
-			group := GroupOf(state, waits)
+			group := Job{State: state}.Group(waits)
 			if group == "" {
 				t.Errorf("a job that is %s has no group", state)
 			}

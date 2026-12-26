@@ -807,7 +807,7 @@ use [`waitingSince`](#job-groups).
 | `JOB_STATE_QUEUED` | Waiting for a runner |
 | `JOB_STATE_RUNNING` | A runner holds it |
 | `JOB_STATE_WAITING` | Paused at a human [approval gate](gates.md#pause-a-job-for-approval). `gate` says what it asks. Approve it to resume from the next step, or deny or cancel it |
-| `JOB_STATE_PR_READY` | It opened a pull request that is not merged yet. `pullRequest.waitsForChecks` says whether Tsune merges it once its checks pass, or a person must |
+| `JOB_STATE_PR_READY` | It opened a pull request that is not merged yet. `pullRequest.waitsForChecks` says whether Tsune merges it once its checks pass, or a person must. Tsune closes the pull request of an eval job |
 | `JOB_STATE_DONE` | It finished. `pullRequest`, when set, says whether the pull request is open, merged or closed. `pullRequest.mergedBy` says who merged it, as [Who merged a pull request](#who-merged-a-pull-request) says |
 | `JOB_STATE_FAILED` | It could not finish |
 | `JOB_STATE_CANCELLED` | Someone cancelled or denied it, or a gate timed out |
@@ -815,18 +815,22 @@ use [`waitingSince`](#job-groups).
 ## Job groups
 
 `group` says what a job needs next. Tsune decides it from the state and from
-`pullRequest.waitsForChecks`. Each client that uses it shows the same groups.
+`pullRequest.waitsForChecks`, and for an eval job also from `source`. Each client that uses it shows
+the same groups.
 
 | `group` | Jobs in it |
 | --- | --- |
 | `JOB_GROUP_NEEDS_PERSON` | The jobs at an approval gate, and those with a pull request that Tsune leaves to a person |
-| `JOB_GROUP_WORKING` | The queued jobs, the running jobs, and those with a pull request that waits for its checks |
+| `JOB_GROUP_WORKING` | The queued jobs, the running jobs, those with a pull request that waits for its checks, and the eval jobs with a pull request |
 | `JOB_GROUP_FAILED` | The failed jobs |
 | `JOB_GROUP_ENDED` | The done jobs and the cancelled jobs |
 
 A failed job can still wait for a decision of a person. `heldPush` says that a person has to allow its
-push, and `overBudget` says that a run went over its budget. A job of an eval with a pull request stays
-in `JOB_GROUP_NEEDS_PERSON`, although Tsune does not merge it.
+push, and `overBudget` says that a run went over its budget.
+
+An eval job with a pull request needs nobody, because Tsune closes that pull request by itself. If
+Tsune does not find the pull request, or the forge refuses to close it, the job stays in
+`JOB_GROUP_WORKING`. The log of the control plane then says why.
 
 `waitingSince` says since when a job in `JOB_GROUP_NEEDS_PERSON` waits, or when a job in `JOB_GROUP_FAILED`
 failed. A job in another group has none.

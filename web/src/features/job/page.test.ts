@@ -1172,6 +1172,12 @@ test("a failed run shows its failing step first, on its last lines, and a 200 kB
   expect(panel().textContent, "a skipped step has nothing to show").toMatch(/This step did not run\./);
 });
 
+test("an eval job whose pull request Tsune closes says so, and a person can still cancel or delete it", () => {
+  const page = staticView(detail({ state: JobState.PR_READY, source: "eval", group: c.JobGroup.WORKING, pullRequest: pullRequest(14) }));
+  expect(jobAndon("closing")).toStrictEqual({ state: "running", label: "Closing" });
+  for (const words of ["Closing", "Cancel job", "Run again", "Delete job"]) expect(page).toContain(words);
+});
+
 test("every job and step state reads as its andon state, word and icon", async () => {
   const jobStates: JobStateName[] = ["failed", "needs_you", "waiting", "running", "waiting_for_ci", "queued", "done", "cancelled"];
   const jobs = Object.fromEntries(jobStates.map(state => [state, (({ state: andon, label }) => [andon, label])(jobAndon(state))]));

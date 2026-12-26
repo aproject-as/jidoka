@@ -7,7 +7,7 @@ type Order = (a: Job, b: Job) => number;
 const since = (job: Job) => timestampMillis(job.state === JobState.WAITING ? job.gate?.waitingSince ?? job.updatedAt : job.updatedAt) || 0;
 const created = (job: Job) => timestampMillis(job.createdAt) || 0;
 const byId: Order = (a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
-const lineRank: Partial<Record<JobStateName, number>> = { running: 0, waiting_for_ci: 1, queued: 2 };
+const lineRank: Partial<Record<JobStateName, number>> = { running: 0, waiting_for_ci: 1, closing: 2, queued: 3 };
 
 const longestWaiting: Order = (a, b) => since(a) - since(b) || byId(a, b);
 const latest: Order = (a, b) => since(b) - since(a) || byId(a, b);
@@ -49,7 +49,7 @@ function viewOf(id: ViewId): View {
   return views.find(view => view.id === id) ?? views[0];
 }
 
-const stateOrder: JobStateName[] = ["waiting", "needs_you", "failed", "running", "waiting_for_ci", "queued", "done", "cancelled"];
+const stateOrder: JobStateName[] = ["waiting", "needs_you", "failed", "running", "waiting_for_ci", "closing", "queued", "done", "cancelled"];
 
 type Facet = {
   id: string;

@@ -9,7 +9,7 @@ import type { AndonState } from "@/components/ui/status";
 import { durationMillis, timestampMillis } from "@/shared/timestamp";
 import { formatMillis, formatPercent, formatSpend, formatTokens, formatUSD } from "@/shared/stats";
 import type { InboxItem } from "@/shared/inbox";
-import { failureReason, formatDuration, groupOf } from "@/shared/jobs";
+import { failureReason, formatDuration, groupOf, jobState } from "@/shared/jobs";
 import { stepAndon } from "@/components/job-states";
 import type { Harnesses } from "@/shared/harnesses";
 import { waitLine } from "@/shared/wait";
@@ -31,16 +31,15 @@ export const shownRows = 10;
 
 export type Section<Row> = { rows: Row[]; total: number };
 
-export type LineState = "running" | "waiting_for_ci" | "queued";
-const lineOrder: LineState[] = ["running", "waiting_for_ci", "queued"];
+export type LineState = "running" | "waiting_for_ci" | "closing" | "queued";
+const lineOrder: LineState[] = ["running", "waiting_for_ci", "closing", "queued"];
 
 export type HomeJobs = { setup: SetupCheck[]; needsYou: InboxItem[]; onTheLine: Section<{ job: Job; state: LineState }>; shippedToday: Section<Job> };
 
 function lineState(job: Job): LineState | undefined {
   if (groupOf(job) !== "on_the_line") return undefined;
-  if (job.state === JobState.RUNNING) return "running";
-  if (job.state === JobState.QUEUED) return "queued";
-  return job.state === JobState.PR_READY ? "waiting_for_ci" : undefined;
+  const state = jobState(job);
+  return lineOrder.find(each => each === state);
 }
 
 function shippedAt(job: Job): Timestamp | undefined {
@@ -88,6 +87,7 @@ export type Lamp = { name: string; state: AndonState };
 export type Doing =
   | { kind: "step"; step: string; agents: AgentRef[]; startedAt?: Timestamp }
   | { kind: "checks"; pullRequest: number }
+  | { kind: "closes"; pullRequest: number }
   | { kind: "waiting"; reason: string };
 
 export type LineRow = { job: Job; state: LineState; doing?: Doing; lamps?: Lamp[]; loading: boolean };
@@ -113,6 +113,7 @@ export function lampsOf(detail: GetJobResponse, holding?: RunnerJob): Lamp[] {
 
 function doingOf(job: Job, state: LineState, harnesses: Harnesses, detail?: GetJobResponse, holding?: RunnerJob): Doing | undefined {
   if (state === "waiting_for_ci") return { kind: "checks", pullRequest: job.pullRequest?.number ?? 0 };
+  if (state === "closing") return { kind: "closes", pullRequest: job.pullRequest?.number ?? 0 };
   if (state === "queued") return { kind: "waiting", reason: waitLine(detail?.wait, harnesses) };
   if (!holding?.step) return undefined;
   return { kind: "step", step: holding.step, agents: holding.agents, startedAt: holding.stepStartedAt };

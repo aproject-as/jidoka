@@ -16,6 +16,7 @@ export const replyHints: Record<JobStateName, string> = {
   running: "Your reply waits for this run to end, and the next run reads it",
   waiting: "Your reply waits for the gate, and the run after it reads it",
   waiting_for_ci: "Replying runs the job again on its branch",
+  closing: "Replying runs the job again on its branch",
   needs_you: "Replying runs the job again on its branch",
   done: "Replying runs the job again on its branch",
   failed: "Replying runs the job again on its branch",

@@ -391,7 +391,7 @@ func TestTheGroupsThatTheCommandReadsByStateAreThoseOfTheDomain(t *testing.T) {
 		inAPI := tsunev1.JobState(tsunev1.JobState_value["JOB_STATE_"+strings.ToUpper(string(state))])
 		for _, group := range []tsunev1.JobGroup{inFailed, inEnded} {
 			states := statesOfEndedGroup[group]
-			ofDomain := groupWord(group) == strings.ReplaceAll(string(jobs.GroupOf(state, false)), "_", "-")
+			ofDomain := groupWord(group) == strings.ReplaceAll(string(jobs.Job{State: state}.Group(false)), "_", "-")
 			if slices.Contains(states, inAPI) != ofDomain {
 				t.Errorf("the command reads %v as %v = %v, want %v", inAPI, group, !ofDomain, ofDomain)
 			}

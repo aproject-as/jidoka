@@ -170,8 +170,10 @@ func (e *Engine) checkPR(ctx context.Context, listed record.Job) error {
 		return fmt.Errorf("job %s (%s): %w", listed.ID, listed.Repo, err)
 	}
 	if pr == nil {
+		e.logLostEvalPR(listed)
 		return nil
 	}
+	e.lostEvalPRs.Delete(listed.ID)
 	if listed.Eval && !pr.Merged {
 		if err := e.closeEvalPR(ctx, listed, *pr); err != nil {
 			return fmt.Errorf("job %s (%s): close pull request #%d: %w", listed.ID, listed.Repo, pr.Number, err)
@@ -475,6 +477,15 @@ func (e *Engine) checkOutput(ctx context.Context, host forge.Forge, repo forge.R
 		fmt.Fprintf(e.Log, "tsune: job %s: pull request #%d: read the output of check %q: %v\n", jobID, number, s.Check, err)
 	}
 	return ship.QuoteCheckOutput(output)
+}
+
+func (e *Engine) logLostEvalPR(job record.Job) {
+	if !job.Eval || job.State != jobs.PRReady {
+		return
+	}
+	if _, logged := e.lostEvalPRs.LoadOrStore(job.ID, true); !logged {
+		fmt.Fprintf(e.Log, "tsune: job %s (%s): cannot close the pull request of this eval job, because none is on the branch %s\n", job.ID, job.Repo, job.Branch())
+	}
 }
 
 func (e *Engine) closeEvalPR(ctx context.Context, job record.Job, pr forge.PR) error {
