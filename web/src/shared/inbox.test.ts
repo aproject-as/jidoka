@@ -108,6 +108,11 @@ test("each item of the inbox has the time of its last change when the server giv
   expect(timesShown({})).toStrictEqual(Object.keys(kindsThatWait).map(kind => [kind, late]));
 });
 
+test("the pull request of an eval job is no item of the inbox, because Tsune closes it", () => {
+  const replay = job({ id: "j_replay", createdBy: "maya", updatedAt: late, source: "eval", group: JobGroup.WORKING, ...kindsThatWait.hold });
+  expect(inboxItems([replay], { me, role: UserRole.ADMIN })).toStrictEqual([]);
+});
+
 test("the inbox orders each kind by the time that the server gives, and not by the last change", () => {
   for (const [kind, init] of Object.entries(kindsThatWait)) {
     const older = job({ id: "j_older", createdBy: "maya", updatedAt: late, waitingSince: early, ...init });

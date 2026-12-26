@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/LeonBerner/tsune/internal/factory"
 	"github.com/LeonBerner/tsune/internal/jobs"
 	"github.com/LeonBerner/tsune/internal/jobs/jobstest"
 	"github.com/LeonBerner/tsune/internal/jobs/record"
@@ -295,4 +296,61 @@ func TestTheInboxReadsEachStateThatTheRuleLetsIn(t *testing.T) {
 	_, names := store.inbox(t, record.JobFilter{}, jobs.EveryRepo())
 	slices.Sort(names)
 	requireNames(t, "the inbox", names, slices.Sorted(maps.Keys(want)))
+}
+
+func (s *inboxStore) addEval(t *testing.T, name string, ago time.Duration, event jobs.Event) record.Job {
+	t.Helper()
+	s.at(ago)
+	defer s.at(0)
+	snapshot := factory.NewStore(s.db, s.Store).ForRun("hash-1", []byte("candidate factory"))
+	job, _, err := s.CreateJob(t.Context(), evalRequest("eval:"+name, "j_replayed", snapshot))
+	if err != nil {
+		t.Fatal(err)
+	}
+	s.names[job.ID] = name
+	if _, ok, err := s.apply(t.Context(), job.ID, event); err != nil || !ok {
+		t.Fatalf("%s: apply = %v, %v", name, ok, err)
+	}
+	return reload(t, s.Store, job.ID)
+}
+
+func TestAnEvalJobWithAPullRequestAsksNobody(t *testing.T) {
+	store := openInbox(t)
+	store.add(t, "job of a person", 3*day, review(1, ""))
+	replay := store.addEval(t, "eval with a pull request", 2*day, review(2, ""))
+	if replay.State != jobs.PRReady || !replay.Eval {
+		t.Fatalf("the eval job is %s, eval = %v, want one with its pull request ready", replay.State, replay.Eval)
+	}
+	store.addEval(t, "eval at a gate", day, moveTo(jobs.Waiting))
+	store.addEval(t, "eval that failed", time.Hour, moveTo(jobs.Failed))
+	store.addEval(t, "eval that is done", time.Hour, moveTo(jobs.Done))
+
+	for origin, want := range map[string]struct {
+		inbox       []string
+		needsPerson int
+	}{
+		"":                {[]string{"job of a person", "eval at a gate", "eval that failed"}, 2},
+		"web":             {[]string{"job of a person"}, 1},
+		record.OriginEval: {[]string{"eval at a gate", "eval that failed"}, 1},
+	} {
+		filter := record.JobFilter{Source: origin}
+		inbox, names := store.inbox(t, filter, jobs.OnlyRepos("owner/repo"))
+		requireNames(t, fmt.Sprintf("the inbox of the jobs from %q", origin), names, want.inbox)
+		list, err := store.ListJobsPage(t.Context(), filter, jobs.OnlyRepos("owner/repo"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		board, err := store.ListBoardJobs(t.Context(), filter, jobs.OnlyRepos("owner/repo"), 0)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if inbox.Total != len(want.inbox) {
+			t.Errorf("the inbox of the jobs from %q says that it has %d jobs, want %d", origin, inbox.Total, len(want.inbox))
+		}
+		for view, counts := range map[string]record.FilterCounts{"inbox": inbox.Counts, "list": list.Counts, "board": board.Counts} {
+			if counts.NeedsPerson != want.needsPerson {
+				t.Errorf("the %s of the jobs from %q counts %d that need a person, want %d", view, origin, counts.NeedsPerson, want.needsPerson)
+			}
+		}
+	}
 }

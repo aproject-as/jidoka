@@ -91,6 +91,10 @@ func TestAJobWaitsSinceItStoppedForAPersonOrFailed(t *testing.T) {
 		"working after a gate":       {Job{State: Working, Gate: &Gate{Decision: Approved, WaitingSince: stopped}}, false, nil},
 		"done":                       {Job{State: Done, PRStateAt: stopped}, false, nil},
 		"cancelled":                  {Job{State: Cancelled, Gate: &Gate{Decision: Denied, WaitingSince: stopped}}, false, nil},
+
+		"the pull request of an eval job": {Job{State: PRReady, Eval: true, PRStateAt: stopped}, false, nil},
+		"an eval job at a gate":           {Job{State: Waiting, Eval: true, Gate: &Gate{WaitingSince: stopped}}, false, stopped},
+		"an eval job that failed":         {Job{State: Failed, Eval: true}, false, &changed},
 	} {
 		t.Run(name, func(t *testing.T) {
 			test.job.UpdatedAt = changed
@@ -140,4 +144,18 @@ func TestTheInboxIsInTheOrderOfTheTimeThatEachJobWaitsSince(t *testing.T) {
 	}
 	check(needPerson, 1)
 	check(failed, -1)
+}
+
+func TestTheInboxHasAnEvalJobOnlyAtItsGateOrAfterItsFailure(t *testing.T) {
+	for _, state := range States {
+		for _, waits := range []bool{false, true} {
+			for _, age := range []time.Duration{0, FailedInInbox, FailedInInbox + time.Second} {
+				want := state == Waiting || state == Failed && age <= FailedInInbox
+				job := Job{State: state, Eval: true, PRNumber: 42, PRState: PROpen, UpdatedAt: now.Add(-age)}
+				if got := job.InInbox(waits, now); got != want {
+					t.Errorf("an eval job that is %s, waits for checks = %v, and changed %s ago: in the inbox = %v, want %v", state, waits, age, got, want)
+				}
+			}
+		}
+	}
 }

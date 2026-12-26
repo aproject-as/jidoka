@@ -198,3 +198,41 @@ func TestAPersonIsNotToldThatAJobTheyMayNotReadNeedsAPerson(t *testing.T) {
 		}
 	}
 }
+
+func TestTsuneGoesOnWithAnEvalJobThatHasAPullRequest(t *testing.T) {
+	at := newPlace(t, planetest.Repository)
+	at.eval(t, at.changed(t, true), "One.")
+	fromEvals := func(request *tsunev1.ListJobsRequest) *tsunev1.ListJobsResponse {
+		request.Source = "eval"
+		return listed(t, at.Plane, request)
+	}
+	replays := fromEvals(&tsunev1.ListJobsRequest{}).Jobs
+	if len(replays) != 1 {
+		t.Fatalf("the eval has %d jobs, want 1", len(replays))
+	}
+	replay := replays[0]
+	at.setPR(replay, forge.PR{Number: 9})
+	at.GitHub.FailOn("comment", "gh: Server Error (HTTP 502)")
+	at.runner.Complete(t, at.runner.Next(t).RunID, planetest.Succeeded("Opened a pull request."))
+	at.WaitForState(t, replay.Id, tsunev1.JobState_JOB_STATE_PR_READY)
+
+	if job := at.Job(t, replay.Id).Job; job.Group != working {
+		t.Errorf("the page of an eval job that is %s says %s, want %s", job.State, job.Group, working)
+	} else if job.WaitingSince != nil {
+		t.Errorf("the page of an eval job that is %s says that it waits since %v, want no time", job.State, job.WaitingSince)
+	}
+	for where, request := range map[string]*tsunev1.ListJobsRequest{"list": {}, "board": board()} {
+		list := fromEvals(request)
+		if len(list.Jobs) != 1 || list.Jobs[0].Group != working {
+			t.Errorf("the %s has %v, want the eval job in %s", where, list.Jobs, working)
+		} else if list.Jobs[0].WaitingSince != nil {
+			t.Errorf("the %s says that the eval job waits since %v, want no time", where, list.Jobs[0].WaitingSince)
+		}
+		if list.Counts.NeedsPerson != 0 {
+			t.Errorf("the %s counts %d jobs that need a person, want none", where, list.Counts.NeedsPerson)
+		}
+	}
+	if inbox, ids := inboxOf(t, at.Operator, &tsunev1.ListJobsRequest{}); len(ids) != 0 || inbox.Counts.NeedsPerson != 0 {
+		t.Errorf("the inbox has %v and counts %d, want nothing", ids, inbox.Counts.NeedsPerson)
+	}
+}

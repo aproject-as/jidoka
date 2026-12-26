@@ -138,6 +138,44 @@ func TestAnEvalJobsBranchIsDeletedWhenAPersonClosedItsPullRequest(t *testing.T) 
 	}
 }
 
+func TestTheLogSaysOnceThatAnEvalJobHasNoPullRequestToClose(t *testing.T) {
+	e := newSnapshotEngine(t, loadSources(t, sourcesWith(candidatePipeline, "rules")))
+	job, _ := evalJobWithPR(t, e)
+	log := &strings.Builder{}
+	e.Log = log
+	lost := "job " + job.ID + " (owner/repo): cannot close the pull request of this eval job"
+	lines := func() int { return strings.Count(log.String(), lost) }
+
+	fakeForge(e).SetPR("owner/repo", job.Branch(), nil)
+	checkPRs(t, e)
+	checkPRs(t, e)
+	if lines() != 1 {
+		t.Fatalf("log = %q, want one line for the eval job", log)
+	}
+	if got := jobOf(t, e, job.ID); got.State != jobs.PRReady {
+		t.Fatalf("the eval job is %s, want it to wait for its pull request", got.State)
+	}
+	fakeForge(e).SetPR("owner/repo", job.Branch(), &forge.PR{Number: 42})
+	checkPRs(t, e)
+	if got := jobOf(t, e, job.ID); got.State != jobs.Done || lines() != 1 {
+		t.Fatalf("the eval job is %s and log = %q, want it done after Tsune found its pull request", got.State, log)
+	}
+}
+
+func TestTheLogIsQuietAboutAPersonsJobWithNoPullRequest(t *testing.T) {
+	e := newEngine(t)
+	job := newJob(t, e, record.NewJob{})
+	fakeForge(e).SetPR("owner/repo", job.Branch(), &forge.PR{Number: 42})
+	prReady(t, e, job)
+	fakeForge(e).SetPR("owner/repo", job.Branch(), nil)
+	log := &strings.Builder{}
+	e.Log = log
+	checkPRs(t, e)
+	if log.Len() != 0 {
+		t.Fatalf("log = %q, want nothing", log)
+	}
+}
+
 func TestOnlyAnEvalJobsPullRequestIsClosed(t *testing.T) {
 	e := newEngine(t)
 	job := newJob(t, e, record.NewJob{})
